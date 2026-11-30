@@ -22,7 +22,7 @@
   #:use-module (ice-9 format)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
-  #:export (iterm-palette iterm-font-family iterm-font-size
+  #:export (iterm-palette iterm-light-theme iterm-dark-theme iterm-font-family iterm-font-size
                           iterm-window-opacity iterm-window-blur
                           iterm-scrollback-lines iterm-profile-name
                           iterm-profile-guid iterm-config-dir
@@ -74,13 +74,23 @@
   '("#000000" "#a60000" "#006800" "#6f5500" "#0031a9" "#721045" "#005e8b" "#a6a6a6"
     "#595959" "#d00000" "#008900" "#808000" "#0000ff" "#dd22dd" "#008899" "#ffffff"))
 
-(define (iterm-ansi-colors)
+;;; Themes used when macOS is in light / dark appearance.  The theme that
+;;; `global-theme' names is used for its own appearance; the other side falls
+;;; back to the golden-gate pair.
+(define iterm-light-theme
+  (make-parameter (if (theme-dark? global-theme) 'golden-gate-light global-theme)))
+
+(define iterm-dark-theme
+  (make-parameter (if (theme-dark? global-theme) global-theme 'golden-gate-dark)))
+
+(define* (iterm-ansi-colors #:optional (theme global-theme)
+                            (palette (iterm-palette)))
   "Return the 16 ANSI colours as hex strings: the theme's, else a default."
-  (let ((ansi (assoc "ansi" (iterm-palette)))
-        (brights (assoc "brights" (iterm-palette))))
+  (let ((ansi (assoc "ansi" palette))
+        (brights (assoc "brights" palette)))
     (if (and ansi brights)
         (append (cdr ansi) (cdr brights))
-        (if (theme-dark? global-theme)
+        (if (theme-dark? theme)
             default-dark-ansi
             default-light-ansi))))
 
@@ -98,13 +108,30 @@
 (define (json-string s)
   (string-append "\"" s "\""))
 
-(define (palette-ref key)
-  (or (assoc-ref (iterm-palette) key)
+(define (palette-ref key . palette)
+  (or (assoc-ref (if (null? palette) (iterm-palette) (car palette)) key)
     (error "iterm: palette has no" key)))
+
+(define (appearance-colors theme suffix)
+  "Colour entries for @var{theme}, with keys suffixed by @var{suffix}."
+  (let* ((p (theme-palette theme))
+         (key (lambda (name) (string-append name " " suffix))))
+    (append
+     `((,(key "Foreground Color") . ,(iterm-color (palette-ref "foreground" p)))
+       (,(key "Background Color") . ,(iterm-color (palette-ref "background" p)))
+       (,(key "Cursor Color") . ,(iterm-color (palette-ref "cursor_bg" p)))
+       (,(key "Cursor Text Color") . ,(iterm-color (palette-ref "cursor_fg" p)))
+       (,(key "Selected Text Color") . ,(iterm-color (palette-ref "selection_fg" p)))
+       (,(key "Selection Color") . ,(iterm-color (palette-ref "selection_bg" p))))
+     (map (lambda (hex i)
+            (cons (format #f "Ansi ~a Color ~a" i suffix) (iterm-color hex)))
+          (iterm-ansi-colors theme p)
+          (iota 16)))))
 
 (define (iterm-profile)
   "Return the profile as an association list of (key . json-text)."
   (append
+   `(("Use Separate Colors for Light and Dark Mode" . "true"))
    `(("Name" . ,(json-string (iterm-profile-name)))
      ("Guid" . ,(json-string (iterm-profile-guid)))
      ("Normal Font" . ,(json-string (format #f "~a ~a" (iterm-font-family)
@@ -116,17 +143,9 @@
      ("Unlimited Scrollback" . "false")
      ("Transparency" . ,(number->string (- 1. (iterm-window-opacity))))
      ("Blur" . ,(if (> (iterm-window-blur) 0) "true" "false"))
-     ("Blur Radius" . ,(number->string (iterm-window-blur)))
-     ("Foreground Color" . ,(iterm-color (palette-ref "foreground")))
-     ("Background Color" . ,(iterm-color (palette-ref "background")))
-     ("Cursor Color" . ,(iterm-color (palette-ref "cursor_bg")))
-     ("Cursor Text Color" . ,(iterm-color (palette-ref "cursor_fg")))
-     ("Selected Text Color" . ,(iterm-color (palette-ref "selection_fg")))
-     ("Selection Color" . ,(iterm-color (palette-ref "selection_bg"))))
-   (map (lambda (hex i)
-          (cons (format #f "Ansi ~a Color" i) (iterm-color hex)))
-        (iterm-ansi-colors)
-        (iota 16))))
+     ("Blur Radius" . ,(number->string (iterm-window-blur))))
+   (appearance-colors (iterm-light-theme) "(Light)")
+   (appearance-colors (iterm-dark-theme) "(Dark)")))
 
 (define (iterm-config)
   "Return the complete Dynamic Profiles JSON document as a string."
