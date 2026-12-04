@@ -370,22 +370,40 @@ Return to OmniWM’s permissions window and click Start OmniWM or Continue Witho
 
 First hotkeys to try
 Shortcut	What it does
-Option + 1-9	Switch to workspace 1-9
-Command + Arrow Keys	Focus the window to the left / right / up / down
-Command + Shift + Left / Right	Move the focused column (niri: Mod+Shift+Left/Right)
-Command + Shift + Up / Down	Move the focused window within its column
+The keys follow the Emacs layout of heks-linux's Niri session, with Command as Mod and Option as Alt.
+Shortcut	What it does
+Command + 1-4	Switch to workspace 1-4
+Command + Shift + 1-4	Move the column to workspace 1-4
+Command + N / P	Focus the window below / above (C-n, C-p)
+Command + F / B	Focus the column to the right / left (C-f, C-b)
+Command + Shift + , / .	Focus the first / last column
+Command + Option + N / P	Move the window down / up
+Command + Option + F / B	Move the column right / left
+Command + Option + , / .	Move the column to the first / last place
+Command + , / .	Consume / expel window into / from a column
+Command + - / =	Narrow / widen the column
+Command + Shift + - / =	Shrink / grow the window's height
+Command + R	Cycle the column width presets
+Command + K	Close the window
+Command + O	Toggle the Command Palette (niri: switch windows)
+Command + Shift + O	Toggle Overview
+Command + Shift + F	Toggle fullscreen
+Command + Shift + Space	Toggle floating
+Command + Shift + M	Maximize the column's width (niri: Mod+M)
+Control + Command + C	Center the column (niri: Mod+C)
 Command + Page Up / Down	Previous / next workspace
 Command + Shift + Page Up / Down	Move the column to the previous / next workspace
 Control + Option + Left / Right	Focus the previous / next monitor
 Control + Option + Shift + Arrow Keys	Move the window to the monitor in that direction
 Option + `	Toggle the Quake Terminal
-Control + Command + P	Toggle the Command Palette
-Control + Command + O	Toggle Overview
-Control + Command + 1-9	Focus column 1-9
-Control + Command + - / =	Narrow / widen the column
-Control + Command + , / .	Consume / expel window into / from a column
-Command + Return, Command + /	Open iTerm2, Raycast (skhd)
-Focus and move use Command instead of Option (set in =src/cask-and-cons/omniwm-settings.toml=, installed with =maak install-omniwm=). OmniWM rejects incomplete settings files, so that file is a full OmniWM-generated snapshot with my tweaks; regenerate it if OmniWM bumps =schemaVersion=.
+Command + Return, Command + T	Open iTerm2 (skhd)
+Command + /	Open Raycast (skhd)
+Command + E	Open an Emacs frame (skhd)
+Command + Shift + E	Open a terminal Emacs client (skhd)
+Command + Shift + T	Open an Eshell window (skhd)
+Command + D	Open Finder (skhd)
+Deliberately not taken from niri, because macOS needs them for editing: Command + C, V, X, A, S, Q, M, L, P, I.
+Settings live in =src/cask-and-cons/omniwm-settings.toml=, installed with =maak install-omniwm=. OmniWM rejects incomplete settings files, so that file is a full OmniWM-generated snapshot with my tweaks; regenerate it if OmniWM bumps =schemaVersion=.
 Every shortcut is customizable in Settings > Hotkeys; the complete list lives in Keyboard Shortcuts.
 
 ----------

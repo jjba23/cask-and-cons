@@ -346,7 +346,7 @@ binding = "Unassigned"
 id = "assignFocusedWindowToScratchpad.10"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Command+1"
 id = "switchWorkspace.0"
 
 [[hotkeys]]
@@ -354,7 +354,7 @@ binding = "Unassigned"
 id = "moveToWorkspace.0"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Command+2"
 id = "switchWorkspace.1"
 
 [[hotkeys]]
@@ -362,7 +362,7 @@ binding = "Unassigned"
 id = "moveToWorkspace.1"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Command+3"
 id = "switchWorkspace.2"
 
 [[hotkeys]]
@@ -370,7 +370,7 @@ binding = "Unassigned"
 id = "moveToWorkspace.2"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Command+4"
 id = "switchWorkspace.3"
 
 [[hotkeys]]
@@ -502,19 +502,19 @@ binding = "Command+Page Up"
 id = "switchWorkspace.previous"
 
 [[hotkeys]]
-binding = "Command+Left Arrow"
+binding = "Command+B"
 id = "focus.left"
 
 [[hotkeys]]
-binding = "Command+Down Arrow"
+binding = "Command+N"
 id = "focus.down"
 
 [[hotkeys]]
-binding = "Command+Up Arrow"
+binding = "Command+P"
 id = "focus.up"
 
 [[hotkeys]]
-binding = "Command+Right Arrow"
+binding = "Command+F"
 id = "focus.right"
 
 [[hotkeys]]
@@ -554,7 +554,7 @@ binding = "Unassigned"
 id = "focusWindowOrWorkspaceUp"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Command+C"
 id = "centerColumn"
 
 [[hotkeys]]
@@ -578,19 +578,19 @@ binding = "Shift+Command+Page Down"
 id = "moveColumnToWorkspaceDown"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Shift+Command+1"
 id = "moveColumnToWorkspace.0"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Shift+Command+2"
 id = "moveColumnToWorkspace.1"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Shift+Command+3"
 id = "moveColumnToWorkspace.2"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Shift+Command+4"
 id = "moveColumnToWorkspace.3"
 
 [[hotkeys]]
@@ -614,7 +614,7 @@ binding = "Unassigned"
 id = "moveColumnToWorkspace.8"
 
 [[hotkeys]]
-binding = "Shift+Command+Left Arrow"
+binding = "Option+Command+B"
 id = "move.left"
 
 [[hotkeys]]
@@ -626,15 +626,15 @@ binding = "Unassigned"
 id = "move.up"
 
 [[hotkeys]]
-binding = "Shift+Command+Right Arrow"
+binding = "Option+Command+F"
 id = "move.right"
 
 [[hotkeys]]
-binding = "Shift+Command+Down Arrow"
+binding = "Option+Command+N"
 id = "moveWindowDown"
 
 [[hotkeys]]
-binding = "Shift+Command+Up Arrow"
+binding = "Option+Command+P"
 id = "moveWindowUp"
 
 [[hotkeys]]
@@ -646,11 +646,11 @@ binding = "Unassigned"
 id = "moveWindowUpOrToWorkspaceUp"
 
 [[hotkeys]]
-binding = "Control+Command+Comma"
+binding = "Command+Comma"
 id = "consumeWindowIntoColumn"
 
 [[hotkeys]]
-binding = "Control+Command+Period"
+binding = "Command+Period"
 id = "expelWindowFromColumn"
 
 [[hotkeys]]
@@ -722,11 +722,11 @@ binding = "Unassigned"
 id = "moveColumn.down"
 
 [[hotkeys]]
-binding = "Control+Command+Home"
+binding = "Option+Command+Comma"
 id = "moveColumnToFirst"
 
 [[hotkeys]]
-binding = "Control+Command+End"
+binding = "Option+Command+Period"
 id = "moveColumnToLast"
 
 [[hotkeys]]
@@ -734,11 +734,11 @@ binding = "Control+Command+T"
 id = "toggleColumnTabbed"
 
 [[hotkeys]]
-binding = "Option+Home"
+binding = "Shift+Command+Comma"
 id = "focusColumnFirst"
 
 [[hotkeys]]
-binding = "Option+End"
+binding = "Shift+Command+Period"
 id = "focusColumnLast"
 
 [[hotkeys]]
@@ -874,7 +874,7 @@ binding = "Unassigned"
 id = "cycleWindowSecondarySpanBackward"
 
 [[hotkeys]]
-binding = "Command+F"
+binding = "Shift+Command+M"
 id = "toggleContainerFullPrimarySpan"
 
 [[hotkeys]]
@@ -886,11 +886,11 @@ binding = "Control+Shift+Command+R"
 id = "resetWindowSecondarySpan"
 
 [[hotkeys]]
-binding = "Control+Command+Minus"
+binding = "Command+Minus"
 id = "setContainerPrimarySpan.decrease10Percent"
 
 [[hotkeys]]
-binding = "Control+Command+Equal"
+binding = "Command+Equal"
 id = "setContainerPrimarySpan.increase10Percent"
 
 [[hotkeys]]
@@ -902,11 +902,11 @@ binding = "Unassigned"
 id = "setWindowPrimarySpan.increase10Percent"
 
 [[hotkeys]]
-binding = "Control+Shift+Command+Minus"
+binding = "Shift+Command+Minus"
 id = "setWindowSecondarySpan.decrease10Percent"
 
 [[hotkeys]]
-binding = "Control+Shift+Command+Equal"
+binding = "Shift+Command+Equal"
 id = "setWindowSecondarySpan.increase10Percent"
 
 [[hotkeys]]
@@ -970,7 +970,7 @@ binding = "Unassigned"
 id = "preselectClear"
 
 [[hotkeys]]
-binding = "Control+Command+P"
+binding = "Command+O"
 id = "openCommandPalette"
 
 [[hotkeys]]
@@ -1018,7 +1018,7 @@ binding = "Control+Command+L"
 id = "toggleWorkspaceLayout"
 
 [[hotkeys]]
-binding = "Control+Command+O"
+binding = "Shift+Command+O"
 id = "toggleOverview"
 
 [[hotkeys]]

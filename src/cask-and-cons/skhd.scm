@@ -23,7 +23,14 @@
      ("cmd - 0x2C" "open -a Raycast")   ; cmd - /  (niri: Mod+/ launcher)
      ("cmd - t" "open -a iTerm")
      ("cmd - e" "/opt/homebrew/bin/emacsclient -c -n -a ''")
-     ("cmd - b" "open -a Finder ~"))))
+     ;; Mod+Shift+E: an Emacs client in a terminal.
+     ("cmd + shift - e"
+      "osascript -e 'tell application \"iTerm\" to create window with default profile command \"/opt/homebrew/bin/emacsclient -t -a emacs\"' -e 'tell application \"iTerm\" to activate'")
+     ;; Mod+Shift+T: an Eshell window.
+     ("cmd + shift - t"
+      "/opt/homebrew/bin/emacsclient -c -n -a '' -e '(eshell t)'")
+     ;; Mod+D: the file manager (Cmd+B is "focus left" in OmniWM, as in niri).
+     ("cmd - d" "open -a Finder ~"))))
 
 (define skhd-config-dir
   (make-parameter (format #f "~a/.config/skhd"
