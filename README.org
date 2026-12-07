@@ -403,7 +403,7 @@ Command + Shift + E	Open a terminal Emacs client (skhd)
 Command + Shift + T	Open an Eshell window (skhd)
 Command + D	Open Finder (skhd)
 Deliberately not taken from niri, because macOS needs them for editing: Command + C, V, X, A, S, Q, M, L, P, I.
-Settings live in =src/cask-and-cons/omniwm-settings.toml=, installed with =maak install-omniwm=. OmniWM rejects incomplete settings files, so that file is a full OmniWM-generated snapshot with my tweaks; regenerate it if OmniWM bumps =schemaVersion=.
+Settings live in =src/cask-and-cons/omniwm-settings.luau=, installed as =~/.config/omniwm/settings.luau= with =maak install-omniwm=. Since OmniWM 0.9.0 settings are Luau; the file is what OmniWM generated from the old =settings.toml=. To change a setting, edit it in OmniWM and copy =~/.config/omniwm/settings.luau= back into the repo. An optional =init.luau= next to it can script shortcuts and window rules. The OmniWM workspace bar is disabled (=workspaceBar.enabled = false=), so the native menu bar stays untouched.
 Every shortcut is customizable in Settings > Hotkeys; the complete list lives in Keyboard Shortcuts.
 
 ----------
