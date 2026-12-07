@@ -14,7 +14,12 @@
   #:use-module (srfi srfi-1)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
-  #:export (brew-taps brew-formulae brew-casks install-brew-packages))
+  #:export (brew-taps brew-formulae brew-casks brew-autoupdate-schedule
+            install-brew-packages install-brew-autoupdate-agent))
+
+(define brew-autoupdate-schedule
+  ;; Hour and minute at which launchd runs the daily Homebrew upgrade.
+  '(10 0))
 
 (define brew-taps
   '("koekeishiya/formulae"
@@ -95,7 +100,9 @@
     "rectangle"
     "stats"
     "keepassxc"
-    "raycast"))
+    "raycast"
+    ;; JetBrains' Kotlin Language Server; kept current by the autoupdate agent.
+    "kotlin-lsp"))
 
 (define (brew-output . args)
   "Run brew with @var{args}; return its stdout lines as a list."
@@ -143,3 +150,44 @@
     (brew-install! '("-y" "--cask")
                    (missing (append brew-casks font-casks) casks)))
   (log-success "Homebrew packages are installed"))
+
+(define autoupdate-label "org.jointhefreeworld.caco.brew-autoupdate")
+
+(define (autoupdate-plist)
+  (let ((log-file (string-append (getenv "HOME")
+                                 "/Library/Logs/caco-brew-autoupdate.log")))
+    (string-append
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+     "<!-- auto-generated file! Regenerate with `maak install-brew-autoupdate`. -->\n"
+     "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "
+     "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+     "<plist version=\"1.0\"><dict>\n"
+     "  <key>Label</key><string>" autoupdate-label "</string>\n"
+     "  <key>ProgramArguments</key><array>\n"
+     "    <string>/bin/sh</string>\n"
+     "    <string>-c</string>\n"
+     "    <string>brew update &amp;&amp; brew upgrade --greedy &amp;&amp; brew cleanup</string>\n"
+     "  </array>\n"
+     "  <key>EnvironmentVariables</key><dict>\n"
+     "    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>\n"
+     "  </dict>\n"
+     "  <key>StartCalendarInterval</key><dict>\n"
+     "    <key>Hour</key><integer>"
+     (number->string (first brew-autoupdate-schedule)) "</integer>\n"
+     "    <key>Minute</key><integer>"
+     (number->string (second brew-autoupdate-schedule)) "</integer>\n"
+     "  </dict>\n"
+     "  <key>StandardOutPath</key><string>" log-file "</string>\n"
+     "  <key>StandardErrorPath</key><string>" log-file "</string>\n"
+     "</dict></plist>\n")))
+
+(define (install-brew-autoupdate-agent)
+  "Install the launchd agent that upgrades Homebrew packages daily."
+  (let* ((dir (string-append (getenv "HOME") "/Library/LaunchAgents"))
+         (path (string-append dir "/" autoupdate-label ".plist")))
+    (install-config-file! #:name (string-append autoupdate-label ".plist")
+                          #:dir dir
+                          #:contents (autoupdate-plist))
+    (system* "launchctl" "unload" path)
+    (system* "launchctl" "load" "-w" path))
+  (log-success "Installed daily Homebrew autoupdate"))

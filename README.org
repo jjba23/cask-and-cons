@@ -1,165 +1,132 @@
 #+title: Cask & Cons
 #+author: Josep Bigorra
 #+email: jjbigorra@gmail.com
-#+options: toc:nil
+#+language: en
+#+options: toc:2 num:nil ^:nil
+#+startup: overview
 
 #+attr_html: :width 160 :alt Cask & Cons logo
 [[file:logo.svg]]
 
-- 📖 *API reference:* [[https://jointhefreeworld.org/api-docs/cask-and-cons/index.html][Cask & Cons API reference]]
-
-*My work macOS dotfiles.*
-
-~cask-and-cons~ is driven by [[https://codeberg.org/jjba23/maak][maak]], via the tasks in =maak.scm= (see [[*Get maak]]). Naming stems from a pun on Homebrew casks of macOS and the cons cells of Lisp.
-
 [[./badges/scheme-guile.svg]] [[./badges/license-mit.svg]]
 
-------------------
+*My work macOS dotfiles, as Lisp data.*
 
-* My declarative dotfiles in Lisp
+=cask-and-cons= describes a macOS machine declaratively, in Guile Scheme, and
+converges the machine on that description. The name is a pun on Homebrew casks
+and the cons cells of Lisp. It is driven by [[https://codeberg.org/jjba23/maak][maak]], through the tasks in =maak.scm=.
 
-Every piece of configuration this tool manages (Git config, gitignore
-globals, and others) is expressed as Lisp ( Scheme ) source code and data, alists and other simple constructs,
-describing the desired end state, rather than as a series of imperative shell commands that mutate files in place.
+- 📖 API reference: [[https://jointhefreeworld.org/api-docs/cask-and-cons/index.html][Cask & Cons API reference]]
+- 🧭 Direction and design notes: [[file:VISION.md][VISION.md]]
 
-#+BEGIN_EXPORT html
+* Quick start
+
+Everything runs as a =maak= task, and maak comes from this repository's Nix
+profile (=flake.nix=). On a new machine you need [[https://nixos.org/download][Nix]] and [[https://brew.sh][Homebrew]], then:
+
+#+begin_src shell
+git clone https://github.com/jjba23/cask-and-cons.git ~/Hacking/cask-and-cons
+cd ~/Hacking/cask-and-cons
+./bootstrap     # installs maak (and sift, ...) into your Nix profile
+maak            # lists every task
+maak hr         # runs every install-* task, in dependency order
+#+end_src
+
+=./bootstrap= is the only thing that is not a maak task, since maak cannot
+install itself. Afterwards make sure =~/.nix-profile/bin= is on your =PATH=
+(=maak install-zsh= takes care of that for new shells).
+
+* Why declarative
+
+Every piece of configuration this tool manages (Git config, global gitignore,
+the shell, macOS defaults, ...) is Scheme source: alists and other simple
+constructs describing the desired end state, rather than shell commands that
+mutate files in place.
+
+#+begin_export html
 <img src="https://jointhefreeworld.org/static-assets/cask-and-cons/finder-icon.png" alt="Finder logo" width="250px" style="max-width: 250px; height: auto;" />
-#+END_EXPORT
+#+end_export
 
-This is a deliberate choice, as it offers:
+- *Reproducibility* :: the same source (this repository) and the same inputs
+  (=user-settings.scm= and any local overrides) always give byte-identical
+  output. Re-provisioning or recovering a machine is "clone the repository and
+  run the tasks".
+- *Idempotency* :: install tasks overwrite the target wholesale instead of
+  patching it, so running them twice, or after a manual edit, converges back to
+  the declared state instead of accumulating drift.
+- *Auditability* :: the desired configuration is data in version control, so
+  changes are reviewable diffs rather than forgotten shell history.
+- *Separation of data and mechanism* :: the "what" (e.g. =gitconfig=) is
+  decoupled from the "how" (the serialisation helpers in =prelude.scm=), so a
+  new dotfile module is mostly a new data definition.
+- *Machine-specific tweaks* :: =load-local-overrides= lets one machine layer
+  small changes on top of the shared base, from
+  =~/.config/cask-and-cons/<profile>.scm=, without forking the definitions.
 
-- *Reproducibility* — Given the same source (this repo) and the same   inputs (=user-settings.scm= and any local overrides), running =maak install-git= always produces byte-identical output. There is no implicit dependency on whatever state the file happened to be in before, so *re-provisioning a machine (or recovering a wiped one) is just "clone the repo and run the tasks"*.
-- *Idempotency* — Install tasks overwrite the target file wholesale instead of patching/appending to it, so running them twice, or after manually editing the config, converges back to the declared state
-  instead of accumulating drift or duplicate entries.
-- *Auditability* — The desired configuration lives as data in version control, so changes show up as regular, reviewable diffs instead of being buried in shell history or one-off commands you may forget you ran.
-- *Separation of data and mechanism* — The "what" (e.g. =gitconfig=,  =gitconfig-personal=) is decoupled from the "how" (the serialization  helpers in =prelude.scm=), so adding a new dotfile module mostly means writing a new data definition, not new file-mutation logic.
-- *Portability of machine-specific tweaks* — =load-local-overrides= lets a given machine layer small, local changes on top of the shared declarative base, without forking the repo's own definitions.
+* The =maak= command line
 
-------------------
-
-* Keyboard modifications
-
-I like to customize modifier keys and in all keyboards map:
-- Caps Lock to Control
-
-Then I remove many superfluous or unnecessary keyboard shortcuts (some also conflict with Emacs)
-An important one to remove is "Next Input source" which is mapped to ~C-SPC~.
-
---------
-
-* Get maak
-
-Everything here runs as a =maak= task, and maak comes from this repo's Nix profile (=flake.nix=). On a new machine:
-
-#+begin_src shell
-# 1. Prerequisites: Nix (https://nixos.org/download) and Homebrew (https://brew.sh)
-git clone <this repo> ~/Hacking/cask-and-cons && cd ~/Hacking/cask-and-cons
-./bootstrap          # installs maak (and sift, ...) into your Nix profile
-maak                 # lists every task
-maak hr              # runs every install-* task
-#+end_src
-
-=./bootstrap= is the only thing that is not a maak task, since maak cannot install itself. After it, make sure =~/.nix-profile/bin= is on your =PATH= (=maak install-zsh= takes care of that for new shells).
-
---------
-
-* Install Homebrew
-
-Go to https://brew.sh and install it
-
---------
-
-* iTerm2
-
-#+begin_src shell
-brew install --cask iterm2
-maak install-iterm
-#+end_src
-
-=maak install-iterm= writes an iTerm2 Dynamic Profile to
-=~/Library/Application Support/iTerm2/DynamicProfiles/cask-and-cons.json=
-(generated from =src/cask-and-cons/iterm.scm=) and makes it the default profile.
-It follows =global-theme= and =font-mono= from =user-settings.scm=, so the colours
-(foreground, background, cursor, selection, ANSI) and the font match Heks Emacs.
-It also sets Left/Right Option to Esc+ (Meta), 100k lines of scrollback, and the
-window transparency and blur. Restart iTerm2 after the first run.
-
-A machine-specific override can be dropped at
-=~/.config/cask-and-cons/iterm-settings.scm= to tweak the parameters
-(=iterm-window-opacity=, =iterm-window-blur=, =iterm-font-size=, ...).
-
-Emacs-style key mappings (e.g. ~C-v~ for page down) are not generated; add them
-in the iTerm2 profile's Keys tab.
-
---------
-
-* Install Guile Scheme
-
-#+begin_src shell
-brew install guile
-#+end_src
-
-Guile libraries can now be installed here:
-    Source files: /opt/homebrew/share/guile/site/3.0
-  Compiled files: /opt/homebrew/lib/guile/3.0/site-ccache
-      Extensions: /opt/homebrew/lib/guile/3.0/extensions
-
-----------
-
-* The =cask-and-cons= CLI
-
-The command line is [[https://codeberg.org/jjba23/maak][maak]], and every task is defined in the =maak.scm= at the root of this repo (each one a thin procedure over a module in =src/cask-and-cons/=). Run it from the repo root:
+Every task is defined in =maak.scm= at the root of the repository, each one a
+thin procedure over a module in =src/cask-and-cons/=. Run it from the
+repository root:
 
 #+begin_src shell
 maak <task> [args...]
 #+end_src
 
-=maak= with no task (or =maak -l=) lists the tasks.
+=maak= with no task (or =maak -l=) lists the tasks. Once the zsh configuration
+is installed, =caco= is a shell function that expands to
+=maak -C ~/Hacking/cask-and-cons "$@"=, so any task can be run from any
+directory without leaving it.
 
-Once the zsh configuration is installed (=maak install-zsh=), =caco= is also available as a shell function in every directory: it is =maak -C ~/Hacking/cask-and-cons "$@"=, so you can run any task from wherever you are, and your shell stays in the current directory.
+** Tasks
 
-Available tasks:
+| Task                       | What it does                                                                              |
+|----------------------------+-------------------------------------------------------------------------------------------|
+| =hr=                       | run every =install-*= task, in dependency order                                           |
+| =install-brew=             | ensure the taps, formulae and casks of =brew.scm= are installed (skips what is present)   |
+| =install-brew-autoupdate=  | install the launchd agent that runs =brew update && brew upgrade --greedy= daily          |
+| =install-nix=              | install the Nix profile (maak, sift, ...; see =flake.nix=)                                |
+| =install-git=              | install the Git configuration                                                             |
+| =install-gpg=              | install the GnuPG configuration                                                           |
+| =install-omniwm=           | install the OmniWM settings                                                               |
+| =install-emacs-bridge=     | install the settings Heks Emacs reads (=~/.emacs.d/cask-and-cons-bridge.el=)              |
+| =install-zsh=              | install =~/.zshrc= and the pager keymap                                                   |
+| =install-iterm=            | install the iTerm2 Dynamic Profile                                                        |
+| =install-fontconfig=       | install the font configuration                                                            |
+| =install-jetbrains-fonts=  | install the JetBrains fonts                                                               |
+| =install-macos=            | converge the macOS =defaults= declared in =macos.scm=                                     |
+| =install-skhd=             | install the skhd hotkey configuration                                                     |
+| =install-mcp=              | write the MCP server config for Copilot (JetBrains, CLI) and ECA                          |
+| =install-confluence=       | install the launchd agent that runs =sync-confluence= weekly (not part of =hr=)           |
+| =sync-confluence=          | one-off sync of Confluence Cloud to local Markdown                                        |
+| =login-confluence=         | log in to Confluence once in a browser (browser auth mode)                                |
+| =compile-sources=          | byte-compile every =.scm= under =src/= with =guild compile -W3=                           |
+| =docs=                     | generate the API reference into =doc/api-dist/index.html=                                 |
+| =diagrams=                 | render every =resources/diagrams/*.mmd= into the SVG beside it                            |
+| =version=, =version-check= | print the version / check the files that name it agree                                    |
+| =sync-version=, =release=  | write the version into its copies / cut a release                                         |
 
-- =compile-sources= — byte-compile every =.scm= file under =src/= with =guild compile -W3=
-- =install-brew= — ensure the Homebrew taps, formulae and casks declared in =src/cask-and-cons/brew.scm= are installed (skips what is already present)
-- =install-git= — install the Git configuration
-- =install-omniwm= — install the OmniWM configuration
-- =install-emacs-bridge= — install the settings Heks Emacs reads (=~/.emacs.d/cask-and-cons-bridge.el=)
-- =install-zsh= — install the ZSH configuration (=~/.zshrc= and the pager keymap)
-- =install-iterm= — install the iTerm2 Dynamic Profile (colours, font, Meta key, scrollback)
-- =install-macos= — converge macOS system preferences (Dock, Finder, trackpad, clock, ...) declared in =src/cask-and-cons/macos.scm=; only changed keys are written and only affected processes (Dock, Finder) restart. Override with =~/.config/cask-and-cons/macos-settings.scm=, e.g. =(macos-settings (append (macos-settings) '(("com.apple.dock" (tilesize . 36)))))=
-- =sync-confluence= — one-off sync of Confluence Cloud to local Markdown (see [[*Confluence mirror]])
-- =login-confluence= — log in to Confluence once in a browser (browser auth mode)
-- =install-confluence= — install the launchd agent that runs =sync-confluence= weekly
-- =install-mcp= — write the MCP server config for Copilot (JetBrains, CLI) and ECA (see [[*MCP servers]])
-- =docs= — generate the API reference from the modules into =doc/api-dist/index.html= (see [[*The API reference]])
-- =diagrams= — render every =resources/diagrams/*.mmd= into the SVG beside it
+Install targets are plain tasks named =install-<target>=; there is no separate
+=install= sub-command. =hr= runs, in order: brew, brew-autoupdate, nix, git, gpg,
+omniwm, emacs-bridge, zsh, iterm, fontconfig, jetbrains-fonts, macos, skhd, mcp.
 
-Install targets are just plain tasks named =install-<target>=; there is no separate =install= sub-command or target argument to parse.
+** Composing tasks
 
-#+begin_src shell
-maak
-maak -l
-maak compile-sources
-maak install-git
-#+end_src
-
-*** Composing tasks
-
-Tasks that take no arguments can be chained in a single invocation by joining their names with commas (no spaces):
+Tasks that take no arguments can be chained in one invocation by joining their
+names with commas (no spaces):
 
 #+begin_src shell
 maak compile-sources,install-git
 #+end_src
 
-This runs each task in order. Tasks that require their own arguments are not supported inside a chain and must be run on their own.
+Each runs in order. Tasks that need arguments cannot be in a chain. All tasks
+log with coloured, timestamped output through =log-info=, =log-warning=,
+=log-error= and =log-success=, exported from =(cask-and-cons prelude)=.
 
-All tasks log their progress with colored, timestamped output via =log-info=, =log-warning=, =log-error= and =log-success=, exported from
-=(cask-and-cons prelude)=.
+** Adding a new install target
 
-*** Adding a new install target
-
-A maak task is a procedure exported from =maak.scm=; its docstring is the help text =maak -l= prints:
+A maak task is a procedure exported from =maak.scm=; its docstring is the help
+text that =maak -l= prints:
 
 #+begin_src scheme
 (define (install-git)
@@ -167,147 +134,103 @@ A maak task is a procedure exported from =maak.scm=; its docstring is the help t
   (install-git-config))
 #+end_src
 
-To wire up a new module (e.g. a =waybar= module):
+To wire up a new module (say, =waybar=):
 
-- Implement an =install-waybar-config= function in a new  =src/cask-and-cons/waybar.scm= module, following the pattern in  =src/cask-and-cons/git.scm=.
-- =#:use-module= it at the top of =maak.scm=.
-- Define =(define (install-waybar) "Install the Waybar configuration." (install-waybar-config))=
-  in =maak.scm=, add =install-waybar= to =#:export= and to =install-tasks= (which =hr= runs).
+1. Implement =install-waybar-config= in a new =src/cask-and-cons/waybar.scm=,
+   following the pattern of =git.scm=.
+2. =#:use-module= it at the top of =maak.scm=.
+3. Define =(define (install-waybar) "Install the Waybar configuration." (install-waybar-config))=
+   in =maak.scm=, add =install-waybar= to =#:export= and to =install-tasks=
+   (which =hr= runs).
 
-If the module's own function is already named =install-waybar=, list it under =#:re-export= instead of wrapping it.
+If the module's own function is already named =install-waybar=, list it under
+=#:re-export= instead of wrapping it.
 
-----------
-
-* macOS system preferences
-
-=maak install-macos= converges the macOS =defaults= database on what
-=src/cask-and-cons/macos.scm= declares. The declaration is plain data — an alist
-of =DOMAIN -> (KEY . VALUE)= — covering Dock and Finder behaviour, the clock,
-Stage Manager and the trackpad. Nothing is written wholesale: each declared key
-is read back with =defaults read=, and only the keys whose live value differs are
-written, with the type flag the value itself picks (=bool=, =int=, =float= or
-=string=). A process is restarted only when a domain it belongs to actually
-changed, so a run that finds everything in place kills nothing.
-
-#+attr_html: :width 720 :alt The macOS defaults declaration, read back key by key, written only where the live value differs, then the affected processes restarted
-[[file:resources/diagrams/macos-defaults.svg]]
-
-Only values that were explicitly set on the scanned machine are declared;
-everything else is left at the macOS default. A machine-specific change is an
-override in =$XDG_CONFIG_HOME/cask-and-cons/macos-settings.scm=, which is loaded
-before any key is read:
-
-#+begin_src scheme
-(macos-settings (append (macos-settings) '(("com.apple.dock" (tilesize . 36)))))
-#+end_src
-
-Not covered, on purpose: Dock tiles (=persistent-apps= holds binary bookmarks)
-and the Caps Lock → Control modifier mapping, which macOS sets per keyboard in
-System Settings.
-
-----------
-
-* The API reference
-
-The reference is generated from the modules rather than written beside them:
-every exported procedure, macro, record and parameter in =src/cask-and-cons/=
-that carries a docstring is in it, because the task loads the modules instead of
-parsing their text.
+* Releases
 
 #+begin_src shell
-maak docs          # doc/api-dist/index.html
-maak diagrams      # re-render resources/diagrams/*.mmd into the SVGs
+maak version              # the version this checkout would be released as
+maak version-check        # do the files that name the version agree?
+maak release 0.17.0 "What changed, in a sentence"
 #+end_src
 
-=maak docs= writes the Texinfo with [[https://github.com/jjba23/guile-dokgen][dokgen]] and renders it with =texi2any=, then
-puts the page beside the stylesheet, the script and the diagram directory it
-references. =maak diagrams= is separate because the renderer (=mmdc=) is a
-JavaScript tool, found on =$PATH=. Both halves of every diagram are committed —
-the =resources/diagrams/*.mmd= source and the =.svg= rendered beside it — so
-reading this file needs no renderer.
+The repository keeps no version file: the newest tag is the version.
+=maak release X.Y.Z [NOTES]= requires a clean worktree, runs the gate, commits,
+tags =vX.Y.Z=, pushes the branch and the tag, and opens the release on GitHub
+through =gh=. NOTES is a sentence, or the name of a file that holds it.
 
-These are the only tasks that need Guix: they run in
-=guix time-machine --channels=channels.scm -- shell -m manifest.scm=, the pinned
-environment in =channels.scm= and =manifest.scm=, because dokgen lives in the
-=jointhefreeworld= channel rather than in Guix itself. The install tasks keep
-running from the Nix profile =./bootstrap= puts in place. The generated =doc/=
-directory is not committed.
+* Homebrew
 
-----------
+Taps, formulae and casks are declared in =src/cask-and-cons/brew.scm= and
+installed with =maak install-brew=. Casks include =iterm2=, =omniwm=,
+=emacs-plus-app@master=, =claude-code=, =kotlin-lsp= and others. A machine can add
+more from =~/.config/cask-and-cons/brew-settings.scm=.
 
-* Install Emacs
+** Staying up to date
 
-Installing Emacs is an important step in my setup.
-#+begin_src shell
-brew tap d12frosted/emacs-plus
-brew install --cask emacs-plus-app@master    # nightly from master
-# brew install --cask emacs-plus-app         # latest stable
-# brew install --cask emacs-plus-app@next    # nightly from release branch (next stable)
-#+end_src
-
----------
-
-* Install Heks Emacs configuration
-
-Heks Emacs is fully compatible with macOS and GNU/Linux systems
-
-https://codeberg.org/jjba23/heks-emacs
+=maak install-brew-autoupdate= writes and loads the launchd agent
+=~/Library/LaunchAgents/org.jointhefreeworld.caco.brew-autoupdate.plist=. Every
+day at 10:00 (=brew-autoupdate-schedule=, hour and minute; launchd runs a missed
+job after wake) it runs:
 
 #+begin_src shell
-rm -rfv ~/.emacs.d && mkdir ~/.emacs.d
-cp -rfv src/* ~/.emacs.d
+brew update && brew upgrade --greedy && brew cleanup
 #+end_src
 
-You can also configure it with  a =~/.emacs.d/cask-and-cons-bridge.el=
-#+begin_src emacs-lisp
-;; cask-and-cons-bridge.el --- Bridge to Heks Emacs  -*- lexical-binding: t -*-
-(setopt heks/font-mono "Intel One Mono"
-        heks/font-sans "Lucida Sans"
-        heks/font-serif "Baskerville"
-        heks/theme 'ayu-dark
-        heks/clone-dir "~/Hacking/heks-emacs"
-        heks/notes-dir "$HOME/Hacking/private-notes")
-#+end_src
+=--greedy= includes casks that update themselves, such as =kotlin-lsp=. The log
+is =~/Library/Logs/caco-brew-autoupdate.log=. Note that this upgrades
+everything Homebrew manages, major versions included.
 
----------
+** Kotlin LSP
 
-* Install Jetbrains Toolbox
+JetBrains' Kotlin Language Server is the =kotlin-lsp= cask, so it is installed
+and kept current like every other cask; there is no pinned download. The
+=kotlin-lsp= command is linked into =/opt/homebrew/bin=.
 
-JetBrains Toolbox is useful for managing your IntelliJ IDEA and other programs from Jetbrains.
+* Prerequisites by hand
 
-See https://www.jetbrains.com/toolbox-app/
+A few things are not managed by maak.
 
----------
+** Guile Scheme
 
-* Install useful packages
+Installed by =install-brew= (the =guile= formula). Libraries can be installed in:
 
-All of the packages and casks below (plus some extras) are declared in =src/cask-and-cons/brew.scm= and installed with =maak install-brew=.
+- Source files: =/opt/homebrew/share/guile/site/3.0=
+- Compiled files: =/opt/homebrew/lib/guile/3.0/site-ccache=
+- Extensions: =/opt/homebrew/lib/guile/3.0/extensions=
 
-#+begin_src shell
-brew install jq fzf tree coreutils marksman gpg yaml-language-server apm azure-cli gh kubectl Azure/kubelogin/kubelogin rg k9s krew kubectx 7zip
-#+end_src
-
- #+begin_src shell
- brew install --cask the-unarchiver
- brew install --cask bruno
- brew install --cask dbgate
- brew install --cask claude
- brew install --cask claude-code
- #+end_src
-
---------
-
-* Install Nix package manager
+** Nix
 
 #+begin_src shell
 curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
 #+end_src
 
-------
+** JetBrains Toolbox
 
-* Setup SSH config
+Useful for managing IntelliJ IDEA and other JetBrains programs:
+https://www.jetbrains.com/toolbox-app/
 
-#+begin_src
+** SDKMAN, Java and Maven
+
+#+begin_src shell
+curl -s "https://get.sdkman.io" | bash
+sdk install java 25-tem
+sdk install maven
+#+end_src
+
+** NVM, Node.js
+
+#+begin_src shell
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
+#+end_src
+
+** Podman
+
+Get [[https://podman-desktop.io/][Podman Desktop]].
+
+** SSH config
+
+#+begin_src conf
 Host *
      AddKeysToAgent yes
      UseKeychain yes
@@ -329,160 +252,176 @@ Host wolkenschlosslagerung
      IdentityFile ~/.ssh/wolk_id
 #+end_src
 
--------
+** Keyboard
 
-* Java, Kotlin - Setup SDKMAN and JVM things
+I map Caps Lock to Control on every keyboard, and remove superfluous macOS
+shortcuts, some of which conflict with Emacs. An important one to remove is
+"Next input source", which is mapped to ~C-SPC~. macOS sets the modifier mapping
+per keyboard in System Settings, so it is not automated.
 
-#+begin_src shell
-curl -s "https://get.sdkman.io" | bash
-sdk install java 25-tem
-sdk install maven
+* macOS system preferences
+
+=maak install-macos= converges the macOS =defaults= database on what
+=src/cask-and-cons/macos.scm= declares. The declaration is plain data, an alist
+of =DOMAIN -> (KEY . VALUE)=, covering Dock and Finder behaviour, the clock,
+Stage Manager and the trackpad. Nothing is written wholesale: each declared key
+is read back with =defaults read=, and only keys whose live value differs are
+written, with the type flag the value itself picks (=bool=, =int=, =float= or
+=string=). A process is restarted only when a domain it belongs to actually
+changed, so a run that finds everything in place kills nothing.
+
+#+attr_html: :width 720 :alt The macOS defaults declaration, read back key by key, written only where the live value differs, then the affected processes restarted
+[[file:resources/diagrams/macos-defaults.svg]]
+
+Only values explicitly set on the scanned machine are declared; everything else
+stays at the macOS default. A machine-specific change is an override in
+=$XDG_CONFIG_HOME/cask-and-cons/macos-settings.scm=, loaded before any key is
+read:
+
+#+begin_src scheme
+(macos-settings (append (macos-settings) '(("com.apple.dock" (tilesize . 36)))))
 #+end_src
 
--------
+Not covered, on purpose: Dock tiles (=persistent-apps= holds binary bookmarks)
+and the Caps Lock to Control mapping.
 
-* Node.js, NPM - Setup NVM
-
-#+begin_src shell
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
-#+end_src
-
----------
-
-* Containers - Setup Podman
-
-Get [[https://podman-desktop.io/][Podman Desktop]]
-
--------
-
-* OmniWM - scrolling window manager
+* iTerm2
 
 #+begin_src shell
-brew install --cask omniwm
+maak install-iterm
 #+end_src
 
-First-launch setup
-In System Settings > Desktop & Dock > Mission Control, turn ON Displays have separate Spaces.
-Log out of macOS and log back in for that change to take effect, unless you had it on already.
-Launch OmniWM and grant Accessibility and Input Monitoring when prompted. Both are required at launch.
-Optionally grant Screen Recording for capture-derived visuals: Overview thumbnails, rendered wallpaper previews, drag previews, and captured Hidden Bar glyphs.
-Return to OmniWM’s permissions window and click Start OmniWM or Continue Without Screen Recording. If a required permission still appears missing, click Check Again.
+This writes an iTerm2 Dynamic Profile to
+=~/Library/Application Support/iTerm2/DynamicProfiles/cask-and-cons.json=,
+generated from =src/cask-and-cons/iterm.scm=, and makes it the default profile.
+It follows =global-theme= and =font-mono= from =user-settings.scm=, so colours
+(foreground, background, cursor, selection, ANSI) and the font match Heks Emacs.
+It also sets Left/Right Option to Esc+ (Meta), 100k lines of scrollback, and the
+window transparency and blur. Restart iTerm2 after the first run.
 
-First hotkeys to try
-Shortcut	What it does
-The keys follow the Emacs layout of heks-linux's Niri session, with Command as Mod and Option as Alt.
-Shortcut	What it does
-Command + 1-4	Switch to workspace 1-4
-Command + Shift + 1-4	Move the column to workspace 1-4
-Command + N / P	Focus the window below / above (C-n, C-p)
-Command + F / B	Focus the column to the right / left (C-f, C-b)
-Command + Shift + , / .	Focus the first / last column
-Command + Option + N / P	Move the window down / up
-Command + Option + F / B	Move the column right / left
-Command + Option + , / .	Move the column to the first / last place
-Command + , / .	Consume / expel window into / from a column
-Command + - / =	Narrow / widen the column
-Command + Shift + - / =	Shrink / grow the window's height
-Command + R	Cycle the column width presets
-Command + K	Close the window
-Command + O	Toggle the Command Palette (niri: switch windows)
-Command + Shift + O	Toggle Overview
-Command + Shift + F	Toggle fullscreen
-Command + Shift + Space	Toggle floating
-Command + Shift + M	Maximize the column's width (niri: Mod+M)
-Control + Command + C	Center the column (niri: Mod+C)
-Command + Page Up / Down	Previous / next workspace
-Command + Shift + Page Up / Down	Move the column to the previous / next workspace
-Control + Option + Left / Right	Focus the previous / next monitor
-Control + Option + Shift + Arrow Keys	Move the window to the monitor in that direction
-Option + `	Toggle the Quake Terminal
-Command + Return, Command + T	Open iTerm2 (skhd)
-Command + /	Open Raycast (skhd)
-Command + E	Open an Emacs frame (skhd)
-Command + Shift + E	Open a terminal Emacs client (skhd)
-Command + Shift + T	Open an Eshell window (skhd)
-Command + D	Open Finder (skhd)
-Deliberately not taken from niri, because macOS needs them for editing: Command + C, V, X, A, S, Q, M, L, P, I.
-Settings live in =src/cask-and-cons/omniwm-settings.luau=, installed as =~/.config/omniwm/settings.luau= with =maak install-omniwm=. Since OmniWM 0.9.0 settings are Luau; the file is what OmniWM generated from the old =settings.toml=. To change a setting, edit it in OmniWM and copy =~/.config/omniwm/settings.luau= back into the repo. An optional =init.luau= next to it can script shortcuts and window rules. The OmniWM workspace bar is disabled (=workspaceBar.enabled = false=), so the native menu bar stays untouched.
-Every shortcut is customizable in Settings > Hotkeys; the complete list lives in Keyboard Shortcuts.
+A machine override at =~/.config/cask-and-cons/iterm-settings.scm= can tweak
+=iterm-window-opacity=, =iterm-window-blur=, =iterm-font-size= and the rest.
+Emacs-style key mappings (e.g. ~C-v~ for page down) are not generated; add them
+in the profile's Keys tab.
 
-----------
+* Emacs
 
-* ZSH configuration
+** Installing Emacs
 
-Install ZSH autosuggestion
+#+begin_src shell
+brew tap d12frosted/emacs-plus
+brew install --cask emacs-plus-app@master    # nightly from master
+# brew install --cask emacs-plus-app         # latest stable
+# brew install --cask emacs-plus-app@next    # nightly from the release branch
+#+end_src
+
+** Heks Emacs
+
+[[https://codeberg.org/jjba23/heks-emacs][Heks Emacs]] is fully compatible with macOS and GNU/Linux.
+
+#+begin_src shell
+rm -rfv ~/.emacs.d && mkdir ~/.emacs.d
+cp -rfv src/* ~/.emacs.d      # run from the heks-emacs checkout
+#+end_src
+
+** The Emacs bridge
+
+#+begin_src shell
+maak install-emacs-bridge
+#+end_src
+
+This writes =~/.emacs.d/cask-and-cons-bridge.el=, the settings Heks Emacs
+consumes. The Emacs Lisp is declared as quoted data in
+=src/cask-and-cons/emacs.scm=, and looks like:
+
+#+begin_src emacs-lisp
+;; cask-and-cons-bridge.el --- Bridge to Heks Emacs  -*- lexical-binding: t -*-
+(setopt heks/font-mono "Intel One Mono"
+        heks/font-sans "Lucida Sans"
+        heks/font-serif "Baskerville"
+        heks/theme 'ayu-dark
+        heks/clone-dir "~/Hacking/heks-emacs"
+        heks/notes-dir "$HOME/Hacking/private-notes")
+#+end_src
+
+* OmniWM
+
+[[https://github.com/BarutSRB/OmniWM][OmniWM]] is a scrolling window manager, installed as the =omniwm= cask.
+Settings live in =src/cask-and-cons/omniwm-settings.luau=, installed as
+=~/.config/omniwm/settings.luau= by =maak install-omniwm=. Since OmniWM 0.9.0
+settings are Luau; the file is what OmniWM generated from the old
+=settings.toml=. To change a setting, edit it in OmniWM and copy
+=~/.config/omniwm/settings.luau= back into the repository. An optional
+=init.luau= next to it can script shortcuts and window rules. The workspace bar
+is disabled (=workspaceBar.enabled = false=), so the native menu bar stays
+untouched.
+
+** First-launch setup
+
+1. In System Settings > Desktop & Dock > Mission Control, turn on "Displays have
+   separate Spaces", then log out and back in unless it was already on.
+2. Launch OmniWM and grant Accessibility and Input Monitoring when prompted.
+   Both are required.
+3. Optionally grant Screen Recording for capture-derived visuals: Overview
+   thumbnails, wallpaper and drag previews, and Hidden Bar glyphs.
+4. Return to OmniWM's permissions window and click Start OmniWM or Continue
+   Without Screen Recording. If a required permission still looks missing,
+   click Check Again.
+
+** Hotkeys
+
+The keys follow the Emacs layout of heks-linux's Niri session, with Command as
+Mod and Option as Alt. Every shortcut is customisable in Settings > Hotkeys.
+
+| Shortcut                                | What it does                                  |
+|-----------------------------------------+-----------------------------------------------|
+| Command + 1-4                           | Switch to workspace 1-4                       |
+| Command + Shift + 1-4                   | Move the column to workspace 1-4              |
+| Command + N / P                         | Focus the window below / above (C-n, C-p)     |
+| Command + F / B                         | Focus the column to the right / left (C-f, C-b) |
+| Command + Shift + , / .                 | Focus the first / last column                 |
+| Command + Option + N / P                | Move the window down / up                     |
+| Command + Option + F / B                | Move the column right / left                  |
+| Command + Option + , / .                | Move the column to the first / last place     |
+| Command + , / .                         | Consume / expel window into / from a column   |
+| Command + - / =                         | Narrow / widen the column                     |
+| Command + Shift + - / =                 | Shrink / grow the window's height             |
+| Command + R                             | Cycle the column width presets                |
+| Command + K                             | Close the window                              |
+| Command + O                             | Toggle the Command Palette (niri: switch windows) |
+| Command + Shift + O                     | Toggle Overview                               |
+| Command + Shift + F                     | Toggle fullscreen                             |
+| Command + Shift + Space                 | Toggle floating                               |
+| Command + Shift + M                     | Maximize the column's width (niri: Mod+M)     |
+| Control + Command + C                   | Center the column (niri: Mod+C)               |
+| Command + Page Up / Down                | Previous / next workspace                     |
+| Command + Shift + Page Up / Down        | Move the column to the previous / next workspace |
+| Control + Option + Left / Right         | Focus the previous / next monitor             |
+| Control + Option + Shift + Arrow Keys   | Move the window to the monitor in that direction |
+| Option + `                              | Toggle the Quake Terminal                     |
+| Command + Return, Command + T           | Open iTerm2 (skhd)                            |
+| Command + /                             | Open Raycast (skhd)                           |
+| Command + E                             | Open an Emacs frame (skhd)                    |
+| Command + Shift + E                     | Open a terminal Emacs client (skhd)           |
+| Command + Shift + T                     | Open an Eshell window (skhd)                  |
+| Command + D                             | Open Finder (skhd)                            |
+
+Deliberately not taken from niri, because macOS needs them for editing:
+Command + C, V, X, A, S, Q, M, L, P, I.
+
+* ZSH
+
+Install the autosuggestions plugin first:
 
 #+begin_src shell
 git clone https://github.com/jumbojett/zsh-autosuggestions-plugin.git ~/.zsh/zsh-autosuggestions
 #+end_src
 
-My ZSH config is managed by the =cask-and-cons= CLI rather than being inlined here. Its source of truth lives in =src/cask-and-cons/zsh.scm=: the machine identity (=zsh-identity=), =setopt= flags and aliases are plain Scheme alists (=zsh-completion-setopts=, =zsh-shell-setopts=, =zsh-history-setopts=, =zsh-aliases=) that get serialized into the final =~/.zshrc= contents, and everything else follows the same install pattern as the Git configuration.
-
-The procedural half of the shell (prompt engine, git segment, helper
-functions, greeting pool) lives in =src/cask-and-cons/shell-lib.zsh= and is
-spliced verbatim into =~/.zshrc=. It is the zsh twin of
-=heks-bash/src/heks-bash/shell-lib.bash= and of the shared block in
-=wolk-jjba/home/bash/bashrc.sh=: same two-line prompt, same colours, same
-helpers, so all my machines feel like one shell.
-
-#+begin_src shell
-╭─ joe@macbook ⌘ macos …/Hacking/cask-and-cons
-╰─ main ✚2 ↑1↓3 ⚑1 ⌘
-#+end_src
-
-The only differences between machines are the five =CC_*= variables in
-=zsh-identity= — flavour name, at-a-glance badge (=macos= here, =guix/linux=
-on the desktop, =guix/server= on the server), prompt sigil (=⌘=, =λ=, =ω=),
-256-colour accent, and the rc file =reload= re-sources. The prompt shows the
-branch (or =@sha= when detached), changed files (=✚n=), conflicts (=✖n=),
-clean state (=✓=), =↑n=/=↓n= against the upstream and =⚑n= stashes, from a
-single =git status --porcelain=v2 --branch= per prompt.
-
-Handy additions on top of the usual aliases: =about= (machine identity and
-prompt legend), =hist-top=, =rc-time=, =mkcd=, =up=, =extract=, =serve=,
-=psg=, =kport=, =ports=, =notify= (native macOS notification), =bak=,
-=calc=, =json=, =paths=, =ff=, =cdroot=, =reload=, the git shortcuts
-(=gst=, =gd=, =gds=, =glog=, =gco=, =gsw=, =gbr=, =gcm=, =gpl=, =gpu=,
-=gfetch=), plus =brewu=, =flushdns=, =showfiles= and =hidefiles= for macOS.
-
-*** The pager
-
-=less= is the pager, with Emacs key bindings, exactly as on the Guix
-desktop and the Guix server: =src/cask-and-cons/lesskey= (byte-identical
-with =heks-bash/src/heks-bash/lesskey= and =wolk-jjba/home/bash/lesskey=)
-is installed as =$XDG_CONFIG_HOME/lesskey=, the first place =less= 582 and
-later look, so =man=, =git=, =journalctl= and every other pager user share
-one set of keys. =PAGER= and =MANPAGER= are =less=, =LESS= is
-=-F -I -M -R=.
-
-Git is the exception: its diffs are paged through =delta= (the =git-delta=
-formula in =brew.scm=, and the =delta= package in the flake's package set for
-machines without brew), exactly as on the Guix desktop. =core.pager= is
-=delta=, =delta.navigate= is =true= so =n= and =N= jump between the sections
-of a diff, and =interactive.diffFilter= is =delta --color-only= so the hunks
-=git add -p= hands over come out coloured rather than plain. Conflicts are
-shown with =merge.conflictStyle = zdiff3=, which keeps the common ancestor in
-view.
-
-| Key          | What it does                                   |
-|--------------+------------------------------------------------|
-| =C-n= =C-p=  | one line down / up                             |
-| =C-f= =C-b=  | one screen down / up                           |
-| =C-v= =M-v=  | one screen down / up                           |
-| =C-d= =C-u=  | half a screen down / up                        |
-| =C-a= =C-e=  | top / bottom of the file                       |
-| =M-<= =M->=  | top / bottom of the file                       |
-| =C-s= =C-r=  | search forward / backward                      |
-| =M-g=        | go to line                                     |
-| =M-u=        | clear the search highlighting                  |
-| =C-l=        | redraw the screen                              |
-
-Inside the =less= prompts the keys are Emacs keys too (=C-a= / =C-e=,
-=C-b= / =C-f=, =M-b= / =M-f=, =C-w= / =M-d=, =C-k= / =C-u=, =C-g=), and
-nothing was taken away: =space=, =b=, =j=, =k=, =g=, =G=, =/=, =?=, =n=,
-=N=, =m=, ='=, =!=, =|= and =q= keep their less meaning. =pager-keys=
-prints the map anywhere. =cc_boot= also runs =stty -ixon=, so =C-s= is
-forward-search in zle instead of a frozen terminal.
+The configuration is managed by this tool rather than inlined here. Its source
+of truth is =src/cask-and-cons/zsh.scm=: the machine identity (=zsh-identity=),
+=setopt= flags and aliases are plain Scheme alists (=zsh-completion-setopts=,
+=zsh-shell-setopts=, =zsh-history-setopts=, =zsh-aliases=), serialised into the
+final =~/.zshrc= following the same pattern as the Git configuration.
 
 #+begin_src shell
 maak install-zsh
@@ -490,11 +429,76 @@ maak install-zsh
 
 This writes =~/.zshrc= and =$XDG_CONFIG_HOME/lesskey=.
 
+The procedural half of the shell (prompt engine, git segment, helper functions,
+greeting pool) lives in =src/cask-and-cons/shell-lib.zsh= and is spliced
+verbatim into =~/.zshrc=. It is the zsh twin of
+=heks-bash/src/heks-bash/shell-lib.bash= and of the shared block in
+=wolk-jjba/home/bash/bashrc.sh=: same two-line prompt, colours and helpers, so
+all my machines feel like one shell.
+
+#+begin_example
+╭─ joe@macbook ⌘ macos …/Hacking/cask-and-cons
+╰─ main ✚2 ↑1↓3 ⚑1 ⌘
+#+end_example
+
+Machines differ only in the five =CC_*= variables in =zsh-identity=: flavour
+name, at-a-glance badge (=macos= here, =guix/linux= on the desktop,
+=guix/server= on the server), prompt sigil (=⌘=, =λ=, =ω=), 256-colour accent,
+and the rc file =reload= re-sources. The prompt shows the branch (or =@sha= when
+detached), changed files (=✚n=), conflicts (=✖n=), clean state (=✓=),
+=↑n=/=↓n= against the upstream and =⚑n= stashes, from a single
+=git status --porcelain=v2 --branch= per prompt.
+
+Handy additions on top of the usual aliases: =about=, =hist-top=, =rc-time=,
+=mkcd=, =up=, =extract=, =serve=, =psg=, =kport=, =ports=, =notify= (native
+macOS notification), =bak=, =calc=, =json=, =paths=, =ff=, =cdroot=, =reload=,
+the git shortcuts (=gst=, =gd=, =gds=, =glog=, =gco=, =gsw=, =gbr=, =gcm=,
+=gpl=, =gpu=, =gfetch=), plus =brewu=, =flushdns=, =showfiles= and =hidefiles=.
+
+** The pager
+
+=less= is the pager, with Emacs key bindings, exactly as on the Guix desktop and
+server. =src/cask-and-cons/lesskey= (byte-identical with the one in
+=heks-bash= and =wolk-jjba=) is installed as =$XDG_CONFIG_HOME/lesskey=, the
+first place =less= 582 and later look, so =man=, =git=, =journalctl= and every
+other pager user share one set of keys. =PAGER= and =MANPAGER= are =less=, and
+=LESS= is =-F -I -M -R=.
+
+Git is the exception: its diffs are paged through =delta= (the =git-delta=
+formula in =brew.scm=). =core.pager= is =delta=, =delta.navigate= is =true= so
+~n~ and ~N~ jump between the sections of a diff, and =interactive.diffFilter= is
+=delta --color-only= so hunks from =git add -p= come out coloured. Conflicts use
+=merge.conflictStyle = zdiff3=, which keeps the common ancestor in view.
+
+| Key         | What it does                    |
+|-------------+---------------------------------|
+| =C-n= =C-p= | one line down / up              |
+| =C-f= =C-b= | one screen down / up            |
+| =C-v= =M-v= | one screen down / up            |
+| =C-d= =C-u= | half a screen down / up         |
+| =C-a= =C-e= | top / bottom of the file        |
+| =M-<= =M->= | top / bottom of the file        |
+| =C-s= =C-r= | search forward / backward       |
+| =M-g=       | go to line                      |
+| =M-u=       | clear the search highlighting   |
+| =C-l=       | redraw the screen               |
+
+Inside the =less= prompts the keys are Emacs keys too (~C-a~ / ~C-e~, ~C-b~ /
+~C-f~, ~M-b~ / ~M-f~, ~C-w~ / ~M-d~, ~C-k~ / ~C-u~, ~C-g~), and nothing was
+taken away: ~space~, ~b~, ~j~, ~k~, ~g~, ~G~, ~/~, ~?~, ~n~, ~N~, ~m~, ~!~ and
+~q~ keep their less meaning. =pager-keys= prints the map anywhere. =cc_boot=
+also runs =stty -ixon=, so ~C-s~ is forward-search in zle instead of a frozen
+terminal.
+
 ** Notes from the terminal: =n=
 
-The notes of the Emacs setup (see the [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/docs/notes.org][heks-emacs notes guide]]) are plain files, so the basics work from ZSH when Emacs is not at hand. One command, =n=, installed with the rest of the ZSH configuration, reads and writes exactly the same files in exactly the same formats (so the two never disagree); it uses =fzf= for the pickers when it is installed, and plain prompts otherwise.
+The notes of the Emacs setup (see the [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/docs/notes.org][heks-emacs notes guide]]) are plain files, so
+the basics work from ZSH when Emacs is not at hand. One command, =n=, installed
+with the rest of the ZSH configuration, reads and writes the same files in the
+same formats, so the two never disagree. It uses =fzf= for pickers when
+installed, and plain prompts otherwise.
 
-#+begin_src sh
+#+begin_src shell
 echo "try the transducer version" | n capture -t engineering/ideas -T "Transducers"
 n todo "email the landlord"       # into the inbox of todo.org
 n today                           # birthdays, habits due, the inbox
@@ -506,31 +510,35 @@ n index                           # regenerate every topic's index.org
 
 How it is wired:
 
-- =src/cask-and-cons/notes.zsh= is plain zsh; =zsh.scm= splices it into =~/.zshrc= after the shared library, with =export NOTES_DIR=…=.
-- The notes directory is defined once, as =notes-directory= in =user-settings.scm=; the Emacs bridge takes =heks/notes-dir= from the same value.
+- =src/cask-and-cons/notes.zsh= is plain zsh; =zsh.scm= splices it into
+  =~/.zshrc= after the shared library, with =export NOTES_DIR=...=.
+- The notes directory is defined once, as =notes-directory= in
+  =user-settings.scm=; the Emacs bridge takes =heks/notes-dir= from it too.
 - The index pages it writes are byte-identical to the ones Emacs writes.
 
-Everything -- every command, how the pickers behave, the file formats the two sides share, recipes, how to test changes on a copy of your notes, limits and troubleshooting -- is in *[[file:docs/notes-from-the-terminal.org][docs/notes-from-the-terminal.org]]*. Moving a note is deliberately left to Emacs, because it has to repair the links that point at it. Run =maak install-zsh= and open a new shell to get it.
-
-* Install the Emacs bridge
-
-Writes =~/.emacs.d/cask-and-cons-bridge.el= (settings consumed by Heks Emacs). The ELisp is declared as quoted data in =src/cask-and-cons/emacs.scm=.
-
-#+begin_src shell
-maak install-emacs-bridge
-#+end_src
-
-----------
+Every command, picker, shared file format, recipe, and how to test changes on a
+copy of your notes is in [[file:docs/notes-from-the-terminal.org][docs/notes-from-the-terminal.org]]. Moving a note is
+deliberately left to Emacs, because it has to repair the links that point at it.
 
 * MCP servers
 
-Declared in =src/cask-and-cons/mcp.scm= (=mcp-servers=) and written by =maak install-mcp= to the GitHub Copilot JetBrains plugin (=~/.config/github-copilot/intellij/mcp.json=), the Copilot CLI (=~/.copilot/mcp-config.json=) and ECA, which Heks Emacs uses (=~/.config/eca/config.json=). Override the list with =~/.config/cask-and-cons/mcp-settings.scm=.
+Declared in =src/cask-and-cons/mcp.scm= (=mcp-servers=) and written by
+=maak install-mcp= to the GitHub Copilot JetBrains plugin
+(=~/.config/github-copilot/intellij/mcp.json=), the Copilot CLI
+(=~/.copilot/mcp-config.json=) and ECA, which Heks Emacs uses
+(=~/.config/eca/config.json=). Override the list with
+=~/.config/cask-and-cons/mcp-settings.scm=.
 
-Each entry is =(name url (header . env-var) ...)=. A header's value is never written to disk; the generated config references the environment variable instead. A server whose environment variable is unset or empty is skipped with a warning, so =maak install-mcp= never produces a config with a broken server; export the variable and re-run it to enable the server.
+Each entry is =(name url (header . env-var) ...)=. A header's value is never
+written to disk; the generated config references the environment variable. A
+server whose variable is unset or empty is skipped with a warning, so
+=maak install-mcp= never produces a config with a broken server.
 
-The default server is the Cerebro Grafana MCP (production), see the Confluence page "Cerebro - Grafana MCP server".
+The default server is the Cerebro Grafana MCP (production); see the Confluence
+page "Cerebro - Grafana MCP server".
 
-1. Create a Grafana service account token, scoped to your team, at https://grafana-technl.cerebro.prd.k8s.ah.technology/org/serviceaccounts.
+1. Create a Grafana service account token, scoped to your team, at
+   https://grafana-technl.cerebro.prd.k8s.ah.technology/org/serviceaccounts.
 2. Export it as =GRAFANA_SERVICE_ACCOUNT_TOKEN= in your shell environment.
 3. Run =maak install-mcp=.
 4. Restart the Copilot CLI and Emacs.
@@ -540,30 +548,33 @@ export GRAFANA_SERVICE_ACCOUNT_TOKEN=...
 maak install-mcp
 #+end_src
 
-The server can modify alerts, folders and dashboards within the token's scope, and everything sent or retrieved is passed to the LLM provider. Scope the token accordingly.
-
-----------
+#+begin_quote
+*Warning:* the server can modify alerts, folders and dashboards within the
+token's scope, and everything sent or retrieved is passed to the LLM provider.
+Scope the token accordingly.
+#+end_quote
 
 * Confluence mirror
 
 A local, read-only copy of Confluence Cloud as Markdown files, refreshed weekly.
 Declared in =src/cask-and-cons/confluence.scm=; the work is done by
 =src/cask-and-cons/confluence_sync.py=, run with =uv= (which fetches Playwright
-on first use). Needs =uv=, =pandoc=, =rsync=, and Google Chrome for browser mode.
+on first use). It needs =uv=, =pandoc=, =rsync=, and Google Chrome for browser
+mode. It is not part of =hr=; install the schedule explicitly.
 
 ** Authentication
 
 Set by =confluence-auth=:
 
-- ='browser= (default), for organisations that block API tokens. Run
+- ~'browser~ (default), for organisations that block API tokens. Run
   =maak login-confluence= once: Chrome opens on a dedicated profile
-  (=~/.local/share/caco/confluence-profile=), you log in through SSO/MFA and press
-  Enter. Syncs then run headless in that profile and reuse its cookies. When the
-  session expires the sync fails with a macOS notification; run the login again.
-  Check that your organisation's policy allows automated use of your own session.
-- ='token=: Basic auth with an API token from
-  https://id.atlassian.com/manage-profile/security/api-tokens, kept in the
-  keychain: =security add-generic-password -a me@acme.com -s caco-confluence -w=
+  (=~/.local/share/caco/confluence-profile=), you log in through SSO/MFA and
+  press Enter. Syncs then run headless in that profile and reuse its cookies.
+  When the session expires the sync fails with a macOS notification; run the
+  login again. Check that your organisation's policy allows automated use of
+  your own session.
+- ~'token~: Basic auth with an [[https://id.atlassian.com/manage-profile/security/api-tokens][API token]] kept in the keychain:
+  =security add-generic-password -a me@acme.com -s caco-confluence -w=
   (=CONFLUENCE_API_TOKEN= in the environment wins for manual runs).
 
 ** Setup
@@ -591,72 +602,96 @@ maak install-confluence    # weekly schedule
 
 ** How it behaves
 
-- =install-confluence= writes =~/Library/LaunchAgents/org.jointhefreeworld.caco.confluence-sync.plist=
-  and loads it. Default: Mondays 09:00; launchd runs a missed job after wake.
-  Logs go to =~/Library/Logs/caco-confluence.log=.
+- =install-confluence= writes
+  =~/Library/LaunchAgents/org.jointhefreeworld.caco.confluence-sync.plist= and
+  loads it. Default: Mondays 09:00; launchd runs a missed job after wake. Logs go
+  to =~/Library/Logs/caco-confluence.log=.
 - Output goes to =~/Work/confluence-mirror/<SPACE>/<title-slug>-<page-id>.md=
   (override with =confluence-destination=), flat per space, each with front
   matter (title, id, space, updated, url).
 - The mirror is exact: pages deleted in Confluence are deleted locally. Do not
-  edit the files; changes are overwritten. A =.git= directory in the
-  destination is preserved, so you can version the history.
-- If nothing is fetched, or authentication fails, the destination is left untouched.
+  edit the files; changes are overwritten. A =.git= directory in the destination
+  is preserved, so you can version the history.
+- If nothing is fetched, or authentication fails, the destination is untouched.
 
 ** Being gentle with Confluence
 
-Requests are strictly one at a time, never in parallel. Pages are fetched 50 per
-request (a 7000-page space is about 150 requests), with a random pause of
+Requests are strictly one at a time. Pages are fetched 50 per request (a
+7000-page space is about 150 requests), with a random pause of
 =confluence-request-delay= seconds between requests plus a longer "reading"
 pause every ten requests. On HTTP 429/5xx the script backs off, honouring
-=Retry-After=, and gives up after six attempts. A full sync of ~7000 pages
-takes roughly ten minutes.
+=Retry-After=, and gives up after six attempts. A full sync of ~7000 pages takes
+roughly ten minutes.
 
 ** Progress
 
-The log (terminal or =~/Library/Logs/caco-confluence.log=) shows timestamped
-progress per space and per batch (pages so far, requests made, elapsed time),
-and a summary at the end: pages new / changed / removed / unchanged, any
-macros that were not understood (kept as a placeholder), and any page that
-failed to convert.
+The log shows timestamped progress per space and per batch (pages so far,
+requests made, elapsed time), and a summary at the end: pages new / changed /
+removed / unchanged, macros that were not understood (kept as a placeholder),
+and pages that failed to convert.
 
 ** Markdown conversion
 
 Confluence's storage format is cleaned before pandoc converts it:
 
-- Code and no-format macros become fenced code blocks with their language
-  (and title); inside table cells, where a fence is impossible, one code span
-  per line.
-- Tables become pipe tables, with colspan/rowspan expanded, block content in cells
-  turned into line breaks, and the first row used as the header.
-- Info/note/warning/tip/panel macros become blockquotes; expand, status,
-  Jira, emoji, task lists, page links and images get readable text equivalents.
+- Code and no-format macros become fenced code blocks with their language (and
+  title); inside table cells, one code span per line.
+- Tables become pipe tables, with colspan/rowspan expanded, block content in
+  cells turned into line breaks, and the first row used as the header.
+- Info/note/warning/tip/panel macros become blockquotes; expand, status, Jira,
+  emoji, task lists, page links and images get readable text equivalents.
 - draw.io, PlantUML, Mermaid, Gliffy and similar are not rendered; they leave a
   placeholder such as =[drawio: Offer Flow]=.
-- Table-of-contents, page-tree, change-history and similar dynamic macros are dropped.
+- Table-of-contents, page-tree, change-history and similar dynamic macros are
+  dropped.
 
 ** Limitations
 
 Confluence Cloud only (v2 API). Attachments and images are not downloaded;
-diagrams are placeholders; the page tree is not reproduced as folders. Don't
-use the Chrome profile while a sync is running.
+diagrams are placeholders; the page tree is not reproduced as folders. Don't use
+the Chrome profile while a sync is running.
+
+* The API reference
+
+The reference is generated from the modules rather than written beside them:
+every exported procedure, macro, record and parameter in =src/cask-and-cons/=
+that carries a docstring is in it, because the task loads the modules instead of
+parsing their text.
+
+#+begin_src shell
+maak docs          # doc/api-dist/index.html
+maak diagrams      # re-render resources/diagrams/*.mmd into the SVGs
+#+end_src
+
+=maak docs= writes the Texinfo with [[https://github.com/jjba23/guile-dokgen][dokgen]] and renders it with =texi2any=, then
+puts the page beside the stylesheet, the script and the diagram directory it
+references. =maak diagrams= is separate because the renderer (=mmdc=) is a
+JavaScript tool found on =$PATH=. Both halves of every diagram are committed
+(the =.mmd= source and the =.svg= beside it), so reading this file needs no
+renderer.
+
+These are the only tasks that need Guix: they run in
+=guix time-machine --channels=channels.scm -- shell -m manifest.scm=, the pinned
+environment of =channels.scm= and =manifest.scm=, because dokgen lives in the
+=jointhefreeworld= channel. The install tasks keep running from the Nix profile
+=./bootstrap= puts in place. The generated =doc/= directory is not committed.
 
 * Licensing
-Cask & Cons, its source code and its documentation are licensed under the *MIT License*. The full text is in [[file:LICENSE][LICENSE]].
 
----------
+Cask & Cons, its source code and its documentation are licensed under the *MIT
+License*. The full text is in [[file:LICENSE][LICENSE]].
 
-* AI Policy
+* AI policy
 
-This project follows the [[https://jointhefreeworld.org/ai-policy/][jointhefreeworld AI policy]].
-[[file:AI_POLICY.md][AI_POLICY.md]] holds the short version; the full policy is the link above.
-
----------------------
+This project follows the [[https://jointhefreeworld.org/ai-policy/][jointhefreeworld AI policy]]. [[file:AI_POLICY.md][AI_POLICY.md]] holds the short
+version; the full policy is the link above.
 
 * Code of conduct
-This project adheres to the jointhefreeworld code of conduct. Find it here:
 
-https://jointhefreeworld.org/blog/articles/personal/jointhefreeworld-code-of-conduct/index.html
+This project adheres to the [[https://jointhefreeworld.org/blog/articles/personal/jointhefreeworld-code-of-conduct/index.html][jointhefreeworld code of conduct]].
 
-In summary, we foster an inclusive, respectful, and cooperative environment for all contributors and users of this free software project. Inspired by the ideals of the GNU Project, we strive to uphold freedom, equality, and community as guiding principles. We believe that collaboration in a community of mutual respect is essential to creating excellent free software.
-
---------
+In summary, we foster an inclusive, respectful, and cooperative environment for
+all contributors and users of this free software project. Inspired by the ideals
+of the GNU Project, we strive to uphold freedom, equality, and community as
+guiding principles. We believe that collaboration in a community of mutual
+respect is essential to creating excellent free software.

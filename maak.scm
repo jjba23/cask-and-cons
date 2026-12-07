@@ -52,21 +52,20 @@
   #:use-module (cask-and-cons macos)
   #:use-module (cask-and-cons skhd)
   #:use-module (cask-and-cons mcp)
-  #:use-module (cask-and-cons kotlin-lsp)
   #:use-module (cask-and-cons nix)
   #:use-module (cask-and-cons confluence)
   #:export (compile-sources default diagrams docs hr install-brew 
+            install-brew-autoupdate
             install-confluence install-git install-gpg install-iterm 
             install-macos install-mcp install-nix install-omniwm install-skhd 
             install-zsh version version-check sync-version release)
   #:re-export (install-emacs-bridge install-fontconfig 
-               install-jetbrains-fonts install-kotlin-lsp login-confluence 
+               install-jetbrains-fonts login-confluence 
                sync-confluence)
   ;; Tasks whose module function already has the task's name.
   #:re-export (install-emacs-bridge
                install-fontconfig
                install-jetbrains-fonts
-               install-kotlin-lsp
                sync-confluence
                login-confluence))
 
@@ -189,6 +188,10 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
   "Ensure the Homebrew taps, formulae and casks of brew.scm are installed."
   (install-brew-packages))
 
+(define (install-brew-autoupdate)
+  "Install the launchd agent that updates and upgrades Homebrew daily."
+  (install-brew-autoupdate-agent))
+
 (define (install-nix)
   "Install the Nix profile (maak, sift and the rest, see flake.nix)."
   (install-nix-tools))
@@ -233,10 +236,9 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
 
 (define install-tasks
   ;; Order matters: brew provides what the later tasks call.
-  (list install-brew install-nix install-git install-gpg install-omniwm
+  (list install-brew install-brew-autoupdate install-nix install-git install-gpg install-omniwm
         install-emacs-bridge install-zsh install-iterm install-fontconfig
         install-jetbrains-fonts install-macos install-skhd install-mcp
-        ;; install-kotlin-lsp
         ;; install-confluence
         ))
 

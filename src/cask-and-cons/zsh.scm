@@ -417,7 +417,6 @@ else @file{~/.config}."
    "path+=(\"$HOME/.bin\")\n"
    "path+=(\"$HOME/.local/bin\")\n"
    "path+=(\"$HOME/.nix-profile/bin\")\n"
-   "path+=(\"$HOME/Downloads/kotlin-server-latest/bin\")\n"
    "export PATH\n"
    "\n"
    (mk-export-lines zsh-sdkman-exports)
