@@ -91,6 +91,11 @@
      (ShowDate . 0)
      (ShowDayOfWeek . #t))
 
+    ;; Ice, the menu bar manager (brew.scm): a third, always-hidden section
+    ;; for the items that should not even show when the bar is expanded.
+    ("com.jordanbaird.Ice"
+     (EnableAlwaysHiddenSection . #t))
+
     ("com.apple.WindowManager"
      (AppWindowGroupingBehavior . 1)
      (EnableTiledWindowMargins . #f)

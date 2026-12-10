@@ -100,6 +100,8 @@
     "stats"
     "keepassxc"
     "raycast"
+    ;; Menu bar manager: hides menu bar items behind an expandable chevron.
+    "jordanbaird-ice"
     ;; JetBrains' Kotlin Language Server; kept current by the autoupdate agent.
     "kotlin-lsp"))
 

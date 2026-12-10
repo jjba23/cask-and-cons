@@ -163,7 +163,7 @@ through =gh=. NOTES is a sentence, or the name of a file that holds it.
 * Homebrew
 
 Taps, formulae and casks are declared in =src/cask-and-cons/brew.scm= and
-installed with =maak install-brew=. Casks include =kitty=, =omniwm=,
+installed with =maak install-brew=. Casks include =kitty=, =omniwm=, =jordanbaird-ice=,
 =emacs-plus-app@master=, =claude-code=, =kotlin-lsp= and others. A machine can add
 more from =~/.config/cask-and-cons/brew-settings.scm=.
 
@@ -309,6 +309,20 @@ window, ~0~ / ~1~ close windows, ~k~ close tab, ~[~ / ~]~ scrollback, ~=~ / ~-~ 
 
 A machine override at =~/.config/cask-and-cons/kitty-settings.scm= can tweak
 =kitty-window-opacity=, =kitty-window-blur=, =kitty-font-size= and the rest.
+
+* Menu bar (Ice)
+
+[[https://icemenubar.app/][Ice]] (the =jordanbaird-ice= cask) collapses the menu bar: items to the left
+of its chevron hide behind it and expand on click, with an optional third,
+always-hidden section (=EnableAlwaysHiddenSection=, set by =install-macos=).
+OmniWM has a Hidden Bar of its own, but it needs macOS 27 and Full Disk Access,
+so it is switched off (=hiddenBar.enabled = false=).
+
+Three things are by hand, because macOS asks the user: grant Ice Accessibility
+and Screen Recording when it prompts (System Settings > Privacy & Security),
+turn on Settings > General > Launch at login, and Cmd-drag the icons you want
+hidden to the left of Ice's divider (Cmd-drag into the always-hidden section for
+the ones that should never show).
 
 * Local settings
 

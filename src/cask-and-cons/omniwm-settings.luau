@@ -191,7 +191,7 @@ local settings: OmniWMSettings = {
         workspaceSwipeSensitivity = 1,
     },
     hiddenBar = {
-        enabled = true,
+        enabled = false,
         hiddenBundleIDs = {},
         rehideIntervalSeconds = 5,
     },
