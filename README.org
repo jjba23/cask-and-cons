@@ -188,6 +188,8 @@ JetBrains' Kotlin Language Server is the =kotlin-lsp= cask, so it is installed
 and kept current like every other cask; there is no pinned download. The
 =kotlin-lsp= command is linked into =/opt/homebrew/bin=.
 
+Moving to a new Mac? See =docs/migration.org= for the order, the secrets to carry and what macOS makes you click.
+
 * Prerequisites by hand
 
 A few things are not managed by maak.

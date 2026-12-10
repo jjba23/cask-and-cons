@@ -13,7 +13,7 @@
   #:use-module (ice-9 popen)
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-1)
-  #:export (brew-taps brew-formulae brew-casks brew-autoupdate-schedule
+  #:export (brew-taps brew-formulae brew-casks brew-mas-apps brew-autoupdate-schedule
                       install-brew-packages install-brew-autoupdate-agent))
 
 (define brew-autoupdate-schedule
@@ -31,14 +31,11 @@
     "asmvik/formulae/skhd"
     "tree"
     "coreutils"
-    "marksman"
     "ruff"
     "basedpyright"
     "uv"
     "gpg"
-    "yaml-language-server"
     "apm"
-    "azure-cli"
     "gh"
     "Azure/kubelogin/kubelogin"
     "k9s"
@@ -48,6 +45,8 @@
     "guile"
     "kubectl"
     "ripgrep"
+    "ktlint"
+    "mongocli"
     "fd"
     "bat"
     "eza"
@@ -64,17 +63,15 @@
     "mas"
     "gnu-sed"
     "gawk"
-    "shellcheck"
     "direnv"
     "zoxide"
     "jless"
-    "tldr"
+    "tlrc"
     "avro-tools"
     "kcat"
     "fx"
     "gron"
     "hashicorp/tap/terraform"
-    "terraform-linters/tap/tflint"
     "terraform-docs"
     "terragrunt"
     "trivy"
@@ -100,10 +97,25 @@
     "stats"
     "keepassxc"
     "raycast"
+    "azure-cli"
+    "caffeine"
+    "copilot-cli"
+    "terraform-linters/tap/tflint"
     ;; Menu bar manager: hides menu bar items behind an expandable chevron.
     "jordanbaird-ice"
     ;; JetBrains' Kotlin Language Server; kept current by the autoupdate agent.
     "kotlin-lsp"))
+
+(define brew-mas-apps
+  ;; Mac App Store apps, as (APP-STORE-ID . NAME), installed with `mas' once
+  ;; the machine is signed in to the App Store.  marksman, shellcheck and
+  ;; yaml-language-server come from the Nix profile (flake.nix), not from brew.
+  '((682658836 . "GarageBand")
+    (408981434 . "iMovie")
+    (361285480 . "Keynote")
+    (361304891 . "Numbers")
+    (361309726 . "Pages")
+    (1295203466 . "Windows App")))
 
 (define (brew-output . args)
   "Run brew with @var{args}; return its stdout lines as a list."
@@ -132,6 +144,37 @@
         (log-error "brew install failed for ~a" items)
         (exit 1)))))
 
+(define (mas-installed-ids)
+  "Return the App Store ids `mas list' reports, as numbers."
+  (let* ((port (open-pipe* OPEN_READ "mas" "list"))
+         (ids (let loop ((acc '()))
+                (let ((line (read-line port)))
+                  (if (eof-object? line)
+                    (reverse acc)
+                    (let ((token (string-tokenize line)))
+                      (loop (if (and (pair? token) (string->number (car token)))
+                              (cons (string->number (car token)) acc)
+                              acc))))))))
+    (close-pipe port)
+    ids))
+
+(define (install-mas-apps!)
+  "Install the App Store apps of @code{brew-mas-apps} that are missing.
+Skipped with a warning when @command{mas} is absent: an App Store sign-in
+cannot be scripted, so a machine that is not signed in reports each failure
+and carries on."
+  (if (zero? (system* "which" "mas"))
+    (let ((have (mas-installed-ids)))
+      (for-each (lambda (app)
+                  (unless (member (car app) have)
+                    (log-info "Installing ~a from the App Store" (cdr app))
+                    (unless (zero? (system* "mas" "install"
+                                            (number->string (car app))))
+                      (log-warning "Could not install ~a (signed in to the App Store?)"
+                                   (cdr app)))))
+                brew-mas-apps))
+    (log-warning "mas not found; skipping the App Store apps")))
+
 (define (install-brew-packages)
   (log-info "Ensuring Homebrew packages are installed")
   (unless (zero? (system* "brew" "--version"))
@@ -150,6 +193,7 @@
                    (missing brew-formulae formulae))
     (brew-install! '("-y" "--cask")
                    (missing (append brew-casks (font-casks)) casks)))
+  (install-mas-apps!)
   (log-success "Homebrew packages are installed"))
 
 (define autoupdate-label "org.jointhefreeworld.caco.brew-autoupdate")

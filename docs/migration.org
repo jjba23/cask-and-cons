@@ -1,0 +1,82 @@
+#+title: Moving to a new Mac
+
+What the repository rebuilds, what it cannot, and what has to be carried by
+hand.  Work through it top to bottom; the order is the dependency order.
+
+* Before you leave the old machine
+
+- Commit and push every repository.  A repository that is not pushed does not
+  move.  =git -C ~/Hacking/<repo> status= for each; the ones under =~/Hacking=
+  are =cask-and-cons=, =heks-emacs=, =private-notes=, =scriba=, =sift=,
+  =navigisto=, =work-atlas= and =guile-documenta=.
+- Write down what only exists on this machine, and is not in a repository:
+  - =~/apm.yml= and =apm.lock.yaml= (agent skills), =~/.claude=, =~/.copilot=,
+    =~/.config/twg=, =~/.config/eca=.
+  - =~/.kube=, =~/.azure=, =~/.terraform.d=, =~/.npmrc=, =~/.m2=.
+  - Loose work files in =~/Documents=, =~/Desktop= and =~/Downloads= (about 10 GB
+    in Downloads), and any local database dumps.
+- Export the OmniWM settings you want to keep:
+  =cp ~/.config/omniwm/settings.luau src/cask-and-cons/omniwm-settings.luau=,
+  then take the monitor entries (=monitors.ranking=, =routing.arrangements=) out
+  by hand: they name this desk's displays.
+
+* Secrets (never in the repository)
+
+Move these over a channel you trust (an encrypted disk, or 1Password), and delete
+the copies afterwards.
+
+| What                    | Where it lives                              |
+|-------------------------+---------------------------------------------|
+| SSH keys                | =~/.ssh/= (=ah_id=, =dev_id=, =gitlab_prive=, =wolk_id=) |
+| SSH config              | =~/.ssh/config= (the README shows its shape)  |
+| GPG secret key          | =gpg --export-secret-keys --armor KEYID=      |
+| GPG ownertrust          | =gpg --export-ownertrust=                     |
+| Confluence API token    | keychain item =caco-confluence=               |
+| GitHub CLI login        | =gh auth login= again on the new machine      |
+| Grafana MCP token       | =GRAFANA_SERVICE_ACCOUNT_TOKEN= (see =docs/grafana-mcp-token.org=) |
+| Password vaults         | 1Password account, the KeePassXC database file |
+
+* On the new machine
+
+1. Sign in to iCloud and the App Store, and let any company management profile
+   (Intune, Company Portal, Defender, Zscaler) enrol the machine.  Those apps
+   are managed by the company and are not declared here.
+2. =xcode-select --install=.
+3. Install Homebrew and Nix (see the README's prerequisites).
+4. =git clone https://github.com/jjba23/cask-and-cons.git ~/Hacking/cask-and-cons=
+   (use https until the SSH keys are restored).
+5. =./bootstrap=, then in a new shell: =maak home-reconfigure= (zsh alias =hr=
+   afterwards).  It installs the brew packages and casks, the App Store apps
+   (signed in to the App Store first), the Nix tools and every configuration.
+6. Put =~/.config/cask-and-cons/local-settings.scm= back, or write a new one;
+   =maak settings= prints what is in force.  Anything machine-specific (theme,
+   fonts, Kitty opacity) belongs there or in a =<module>-settings.scm=.
+7. Restore the secrets above, then =maak install-gpg= and =maak install-mcp=.
+8. Clone the repositories again (same list as above).
+
+* What macOS makes you click
+
+None of this can be scripted without a management profile.
+
+- System Settings > Privacy & Security: Accessibility for =skhd=, OmniWM, Ice,
+  Rectangle and Raycast; Input Monitoring for OmniWM; Screen Recording for Ice
+  and OmniWM; Full Disk Access where an app asks.
+- Ice: Settings > General > Launch at login; Cmd-drag the menu bar icons you want
+  hidden to its left.
+- Login items for Raycast, Caffeine, Podman Desktop and OneDrive.
+- Caps Lock to Control, and the ISO backtick swap: System Settings > Keyboard >
+  Keyboard Shortcuts > Modifier Keys, per keyboard.
+- Raycast: sign in, or import your exported settings.
+- Dock: the pinned apps are not declared.
+
+* Not yet automated
+
+These exist on the old machine and are still done by hand; each is a candidate
+for a task.
+
+- Node (nvm) and Java/Maven (sdkman) versions, and the =devai-cli= npm global.
+- The =skhd= launchd agent (=skhd --install-service=).
+- Dock tiles, login items, Touch ID for =sudo=, Rectangle, Stats and Caffeine
+  preferences.
+- A list of repositories to clone, and a =maak check= that reports how the machine
+  differs from this description.
