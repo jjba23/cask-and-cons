@@ -22,14 +22,14 @@
   '(10 0))
 
 (define brew-taps
-  '("koekeishiya/formulae"
+  '("asmvik/formulae"
     "d12frosted/emacs-plus"
     "hashicorp/tap"
     "mongodb/brew"))
 
 (define brew-formulae
   '("jq" "fzf" "pandoc" "rsync"
-    "koekeishiya/formulae/skhd"
+    "asmvik/formulae/skhd"
     "tree"
     "coreutils"
     "marksman"
@@ -87,7 +87,7 @@
     "fastfetch"))
 
 (define brew-casks
-  '("iterm2" "the-unarchiver"
+  '("kitty" "the-unarchiver"
     "bruno"
     "httpie-desktop"
     "dbgate"
@@ -148,7 +148,7 @@
     (brew-install! '("-y")
                    (missing brew-formulae formulae))
     (brew-install! '("-y" "--cask")
-                   (missing (append brew-casks font-casks) casks)))
+                   (missing (append brew-casks (font-casks)) casks)))
   (log-success "Homebrew packages are installed"))
 
 (define autoupdate-label "org.jointhefreeworld.caco.brew-autoupdate")

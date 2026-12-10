@@ -17,22 +17,22 @@
 ;;; ('ayu-dark reads as (quote ayu-dark) and prints back as 'ayu-dark).
 (define emacs-bridge-forms
   `((setopt heks/font-mono
-            ,font-mono
+            ,(font-mono)
             heks/font-sans
-            ,font-sans
+            ,(font-sans)
             heks/font-serif
-            ,font-serif
+            ,(font-serif)
             heks/theme
-            ,(list 'quote (theme-emacs-theme global-theme))
+            ,(list 'quote (theme-emacs-theme (global-theme)))
             heks/clone-dir
-            "~/Hacking/heks-emacs"
+            ,(emacs-clone-dir)
             ;; Same keys as on Linux, where Super is Command and Alt is Meta.
             ns-command-modifier
             'super
             ns-alternate-modifier
             'meta
             heks/notes-dir
-            ,notes-directory)))
+            ,(notes-directory))))
 
 (define emacs-bridge-dir
   (make-parameter (format #f "~a/.emacs.d"

@@ -259,7 +259,7 @@ setopt CORRECT
 
 ;;; Where the notes are: the same directory the Emacs bridge points at.
 (define zsh-notes-exports
-  `(("NOTES_DIR" . ,notes-directory)))
+  `(("NOTES_DIR" . ,(notes-directory))))
 
 ;;; The pager keymap: a plain data file next to this module, shared verbatim
 ;;; with heks-bash and wolk-jjba, installed as $XDG_CONFIG_HOME/lesskey.

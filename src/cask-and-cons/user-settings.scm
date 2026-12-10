@@ -5,33 +5,53 @@
 ;;; SPDX-License-Identifier: MIT
 
 ;;; Per-user, per-machine settings shared across cask-and-cons modules.
-;;; Individual modules can read/override these via `load-local-overrides'
-;;; (see `cask-and-cons prelude').
+;;;
+;;; Every setting is a Guile parameter, as in heks-linux's user-settings: call
+;;; it to read it, and a machine changes it from
+;;; $XDG_CONFIG_HOME/cask-and-cons/local-settings.scm (default
+;;; ~/.config/cask-and-cons/local-settings.scm) with one line each:
+;;;
+;;;   (global-theme 'modus-vivendi-tinted)
+;;;   (font-mono "Iosevka Term")
+;;;   (font-mono-postscript-name "IosevkaTerm-Regular")
+;;;
+;;; The file is loaded into this module, so every setting and every helper below
+;;; is in scope, and it is read at the end of this module's own load - before
+;;; any consumer reads a value.  Per-module files
+;;; (<module>-settings.scm, see `load-local-overrides' in `cask-and-cons
+;;; prelude') still exist for what only one module owns.
+;;;
+;;; `local-settings-file' answers where the file is, and `maak settings' prints
+;;; every setting with the value this machine ends up with.
 
 (define-module (cask-and-cons user-settings)
+  #:declarative? #f
   #:use-module (srfi srfi-1)
-  #:export (notes-directory global-theme theme-names theme-emacs-theme
-                            theme-dark? theme-palette
+  #:use-module (cask-and-cons prelude)
+  #:export (notes-directory emacs-clone-dir global-theme theme-names
+                            theme-emacs-theme theme-dark? theme-palette
                             font-sans font-serif font-mono font-casks
-                            font-mono-postscript-name))
+                            font-mono-postscript-name
+                            settings settings-report local-settings-file))
 
 ;;; The one place that picks the typefaces: sans, serif and monospace.  Emacs and
-;;; iTerm2 follow these, and `font-casks' (installed by the Homebrew module)
+;;; Kitty follow these, and `font-casks' (installed by the Homebrew module)
 ;;; guarantees they are present.
-(define font-sans "Work Sans")
-(define font-serif "Source Serif 4")
-(define font-mono "JuliaMono")
+(define font-sans (make-parameter "Work Sans"))
+(define font-serif (make-parameter "Source Serif 4"))
+(define font-mono (make-parameter "JuliaMono"))
 
 ;;; The PostScript name of the regular weight of `font-mono', for the macOS
 ;;; defaults that take that rather than the family name.
-(define font-mono-postscript-name "JuliaMono-Regular")
+(define font-mono-postscript-name (make-parameter "JuliaMono-Regular"))
 
 ;;; The Homebrew casks that provide the three families above.
-(define font-casks '("font-work-sans" "font-source-serif-4" "font-juliamono"))
+(define font-casks
+  (make-parameter '("font-work-sans" "font-source-serif-4" "font-juliamono")))
 
 ;;; The one place that picks the colour scheme: a name from `theme-names'.
-;;; Emacs and iTerm2 both follow it.  Change it here to retheme every consumer.
-(define global-theme 'modus-operandi-tinted)
+;;; Emacs and Kitty both follow it.  Change it here to retheme every consumer.
+(define global-theme (make-parameter 'modus-operandi-tinted))
 
 ;;; The palettes come from heks-linux (codeberg.org/jjba23/heks-linux), so a
 ;;; theme looks the same on both systems.  Each row is
@@ -122,4 +142,40 @@
 ;;; Where the notes live.  One place for every consumer: the Emacs bridge sets
 ;;; heks/notes-dir to it and the ZSH config exports it as $NOTES_DIR for the
 ;;; `n' command.  $HOME is understood by both (the Emacs side turns it into ~).
-(define notes-directory "$HOME/Hacking/private-notes")
+(define notes-directory (make-parameter "$HOME/Hacking/private-notes"))
+
+;;; Where Heks Emacs is checked out; the bridge hands it to Emacs.
+(define emacs-clone-dir (make-parameter "~/Hacking/heks-emacs"))
+
+;;; --- Introspection ---
+
+;;; Every setting, as (NAME . PARAMETER), in the order they are documented here.
+(define settings
+  (list (cons 'global-theme global-theme)
+        (cons 'font-sans font-sans)
+        (cons 'font-serif font-serif)
+        (cons 'font-mono font-mono)
+        (cons 'font-mono-postscript-name font-mono-postscript-name)
+        (cons 'font-casks font-casks)
+        (cons 'notes-directory notes-directory)
+        (cons 'emacs-clone-dir emacs-clone-dir)))
+
+(define (local-settings-file)
+  "Return the path of this machine's @file{local-settings.scm}."
+  (let ((xdg (getenv "XDG_CONFIG_HOME")))
+    (format #f "~a/cask-and-cons/local-settings.scm"
+            (if (and xdg (not (string=? xdg "")))
+              xdg
+              (format #f "~a/.config" (or (getenv "HOME") "/tmp"))))))
+
+(define (settings-report)
+  "Return one line per setting with the value this machine ends up with."
+  (string-append
+   (format #f "local settings file: ~a (~a)\n" (local-settings-file)
+           (if (file-exists? (local-settings-file)) "present" "absent"))
+   (string-concatenate
+    (map (lambda (s) (format #f "~a = ~s\n" (car s) ((cdr s)))) settings))))
+
+;;; Last, so everything above is in scope for the file, and every consumer sees
+;;; the result.
+(load-local-overrides '(cask-and-cons user-settings) 'local-settings)

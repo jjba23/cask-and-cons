@@ -41,9 +41,9 @@
 ;;; Generic family -> the family that should win for it.
 (define fontconfig-aliases
   (make-parameter
-   (list (cons "sans-serif" font-sans)
-         (cons "serif" font-serif)
-         (cons "monospace" font-mono))))
+   (list (cons "sans-serif" (font-sans))
+         (cons "serif" (font-serif))
+         (cons "monospace" (font-mono)))))
 
 (define (fontconfig-xml)
   "Return the fonts.conf text: each generic family is aliased to its family,
@@ -88,7 +88,7 @@ which is put first so it is preferred over every other candidate."
   (string-append
    "<application>\n"
    "  <component name=\"DefaultFont\">\n"
-   (format #f "    <option name=\"FONT_FAMILY\" value=\"~a\" />\n" font-mono)
+   (format #f "    <option name=\"FONT_FAMILY\" value=\"~a\" />\n" (font-mono))
    (format #f "    <option name=\"FONT_SIZE\" value=\"~a\" />\n"
            (jetbrains-editor-font-size))
    "  </component>\n"

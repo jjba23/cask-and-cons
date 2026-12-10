@@ -17,15 +17,16 @@
 
 (define skhd-bindings
   (make-parameter
-   ;; Command plays the part of niri's Mod key (heks-linux).  Chords that
-   ;; macOS needs for editing (C, V, X, A, S, Q, M, L, P, I) are left alone.
-   '(("cmd - return" "open -a iTerm")
-     ("cmd - 0x2C" "open -a Raycast")   ; cmd - /  (niri: Mod+/ launcher)
-     ("cmd - t" "open -a iTerm")
-     ("cmd - e" "/opt/homebrew/bin/emacsclient -c -n -a ''")
+   ;; Command plays the part of niri's Mod key (heks-linux, its Emacs layout);
+   ;; the comment on each row is the heks verb it matches.  What is left unbound
+   ;; and why is in docs/keybindings.org.
+   '(("cmd - return" "open -a kitty")   ; terminal (Mod+Return)
+     ("cmd - 0x2C" "open -a Raycast")   ; launcher (Mod+/)
+     ("cmd - t" "open -a kitty")        ; terminal (Mod+t)
+     ("cmd - e" "/opt/homebrew/bin/emacsclient -c -n -a ''") ; Emacs frame
      ;; Mod+Shift+E: an Emacs client in a terminal.
      ("cmd + shift - e"
-      "osascript -e 'tell application \"iTerm\" to create window with default profile command \"/opt/homebrew/bin/emacsclient -t -a emacs\"' -e 'tell application \"iTerm\" to activate'")
+      "open -na kitty --args /opt/homebrew/bin/emacsclient -t -a emacs")
      ;; Mod+Shift+T: an Eshell window.
      ("cmd + shift - t"
       "/opt/homebrew/bin/emacsclient -c -n -a '' -e '(eshell t)'")

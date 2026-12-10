@@ -1282,7 +1282,7 @@ local settings: OmniWMSettings = {
         monitorMode = "focusedWindow",
         opacity = 1,
         position = "center",
-        provider = "ghostty",
+        provider = "kitty",
         widthPercent = 50,
     },
     routing = {

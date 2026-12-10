@@ -83,7 +83,7 @@
      (com.apple.trackpad.forceClick . #t)
      ;; Fixed-pitch font for the (legacy) Cocoa apps that honour it.  This
      ;; key wants the PostScript name, which is not the family name.
-     (NSFixedPitchFont . ,font-mono-postscript-name)
+     (NSFixedPitchFont . ,(font-mono-postscript-name))
      (NSFixedPitchFontSize . 12))
 
     ("com.apple.menuextra.clock"

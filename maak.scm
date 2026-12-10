@@ -47,7 +47,7 @@
   #:use-module (cask-and-cons omniwm)
   #:use-module (cask-and-cons emacs)
   #:use-module (cask-and-cons zsh)
-  #:use-module (cask-and-cons iterm)
+  #:use-module (cask-and-cons kitty)
   #:use-module (cask-and-cons fonts)
   #:use-module (cask-and-cons macos)
   #:use-module (cask-and-cons skhd)
@@ -56,9 +56,9 @@
   #:use-module (cask-and-cons confluence)
   #:export (compile-sources default diagrams docs hr install-brew 
             install-brew-autoupdate
-            install-confluence install-git install-gpg install-iterm 
+            install-confluence install-git install-gpg install-kitty 
             install-macos install-mcp install-nix install-omniwm install-skhd 
-            install-zsh version version-check sync-version release)
+            install-zsh settings version version-check sync-version release)
   #:re-export (install-emacs-bridge install-fontconfig 
                install-jetbrains-fonts login-confluence 
                sync-confluence)
@@ -68,6 +68,20 @@
                install-jetbrains-fonts
                sync-confluence
                login-confluence))
+
+;; Guile 3.0 cannot finish compiling this file when a procedure body calls
+;; maak's own procedures (`mkdir-p', `cp', `~', ...) directly: writing the
+;; object file fails in the ELF debug tables ("bytevector-u8-ref: Argument 2 out
+;; of range") and maak warns and falls back to interpreting the file on every
+;; run.  Binding each name to the procedure read off the module (@) compiles,
+;; because a call through a variable is not resolved at compile time.  The
+;; release block's `release-run' and friends were already written that way.
+(define-syntax-rule (rebind (local name) ...)
+  (begin (define local (@ (maak maak) name)) ...))
+(rebind (maak-fmt ~) (maak-shell-quote shell-quote)
+        (maak-delete-tree delete-file-recursively) (maak-mkdir-p mkdir-p)
+        (maak-cp cp) (maak-manifest-shell time-machine-manifest-shell)
+        (maak-task-error task-error))
 
 ;; The Confluence module finds the repository through this, and writes it into
 ;; the launchd agent.  Maak runs from the directory of this file.
@@ -130,18 +144,18 @@ reference; beside the Texinfo it writes the stylesheet, the script and a
 directory of diagrams for the docstrings that carry one, and Texinfo copies
 neither, so they are put beside the page that points at them."
   (log-info "Generating the API reference")
-  (delete-file-recursively "doc")
-  (time-machine-manifest-shell
+  (maak-delete-tree "doc")
+  (maak-manifest-shell
    (list "dokgen" "api"
          "--destination" "doc/api"
-         (~ "./src/~a" project-name))
+         (maak-fmt "./src/~a" project-name))
    #:verbose? #t)
-  (mkdir-p "doc/api-dist")
-  (time-machine-manifest-shell
+  (maak-mkdir-p "doc/api-dist")
+  (maak-manifest-shell
    (list "texi2any" "-v" "--html" "--no-split"
-         (~ "--css-ref=~a" api-docs-css-url)
+         (maak-fmt "--css-ref=~a" api-docs-css-url)
          "-I" "doc/api"
-         "-c" (shell-quote
+         "-c" (maak-shell-quote
                (string-append
                 "EXTRA_HEAD="
                 "<link rel=\"stylesheet\" href=\"dokgen.css\">"
@@ -153,11 +167,11 @@ neither, so they are put beside the page that points at them."
   ;; chapter's index beside the Texinfo, and `texi2any' copies none of them, so
   ;; the names are read off the directory rather than listed here.
   (for-each (lambda (name)
-              (cp (~ "doc/api/~a" name) "doc/api-dist"
+              (maak-cp (maak-fmt "doc/api/~a" name) "doc/api-dist"
                   #:force? #t #:verbose? #t))
             (scandir "doc/api" (lambda (name) (string-prefix? "dokgen" name))))
   (when (file-exists? "doc/api/diagrams")
-    (cp "doc/api/diagrams" "doc/api-dist" #:force? #t #:verbose? #t))
+    (maak-cp "doc/api/diagrams" "doc/api-dist" #:force? #t #:verbose? #t))
   (log-success "Wrote doc/api-dist/index.html"))
 
 (define (diagrams)
@@ -212,9 +226,16 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
   "Install the ZSH configuration (~/.zshrc and the pager keymap)."
   (install-zsh-config))
 
-(define (install-iterm)
-  "Install the iTerm2 profile (colours, font, Meta key, scrollback)."
-  (install-iterm-config))
+(define (install-kitty)
+  "Install the Kitty configuration (colours, font, Meta key, Emacs layer)."
+  (install-kitty-config))
+
+(define (settings)
+  "Print every user setting, with the value this machine ends up with.
+
+Settings live in (cask-and-cons user-settings); a machine overrides them in
+~/.config/cask-and-cons/local-settings.scm."
+  (display ((@ (cask-and-cons user-settings) settings-report))))
 
 (define (install-macos)
   "Converge the macOS system preferences declared in macos.scm."
@@ -237,7 +258,7 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
 (define install-tasks
   ;; Order matters: brew provides what the later tasks call.
   (list install-brew install-brew-autoupdate install-nix install-git install-gpg install-omniwm
-        install-emacs-bridge install-zsh install-iterm install-fontconfig
+        install-emacs-bridge install-zsh install-kitty install-fontconfig
         install-jetbrains-fonts install-macos install-skhd install-mcp
         ;; install-confluence
         ))
@@ -361,10 +382,10 @@ the newest tag says."
                             tag)))
               (if (release-match "([0-9]+\\.[0-9]+\\.[0-9]+)" bare)
                   (release-match "([0-9]+\\.[0-9]+\\.[0-9]+)" bare)
-                  (task-error "release: the newest tag (~a) names no version"
+                  (maak-task-error "release: the newest tag (~a) names no version"
                               #:args (list tag)
                               #:hint "Name the version source, or tag a version.")))
-            (task-error "release: this checkout names no version"
+            (maak-task-error "release: this checkout names no version"
                         #:hint "Write one in the version source, or tag one.")))))
 
 (define (release-disagreements version)
@@ -392,18 +413,18 @@ the newest tag says."
     (if (null? names)
         renamed
         (let* ((name (car names))
-               (wanted (~ "^~a([0-9]+\\.[0-9]+\\.[0-9]+)" (regexp-quote prefix)))
+               (wanted (maak-fmt "^~a([0-9]+\\.[0-9]+\\.[0-9]+)" (regexp-quote prefix)))
                (found (string-match wanted name)))
           (if (and found (not (string=? (match:substring found 1) version)))
               (let* ((start (match:start found 1))
                      (end (match:end found 1))
-                     (target (~ "~a~a~a"
+                     (target (maak-fmt "~a~a~a"
                                 (substring name 0 start)
                                 version
                                 (substring name end))))
-                (release-move (~ "~a/~a" dir name) (~ "~a/~a" dir target))
+                (release-move (maak-fmt "~a/~a" dir name) (maak-fmt "~a/~a" dir target))
                 (loop (cdr names)
-                      (cons (cons (~ "~a/~a" dir name) (~ "~a/~a" dir target))
+                      (cons (cons (maak-fmt "~a/~a" dir name) (maak-fmt "~a/~a" dir target))
                             renamed)))
               (loop (cdr names) renamed))))))
 
@@ -420,7 +441,7 @@ directory either, and a checkout is allowed to be a source tarball."
                (prefix (cdr place))
                (names (if (file-exists? dir)
                           (string-split
-                           (string-trim-both (release-capture (~ "ls -1 ~a" dir)))
+                           (string-trim-both (release-capture (maak-fmt "ls -1 ~a" dir)))
                            #\newline)
                           '())))
           (loop (cdr places)
@@ -437,7 +458,7 @@ directory either, and a checkout is allowed to be a source tarball."
                (prefix (cdr place))
                (names (if (file-exists? dir)
                           (string-split
-                           (string-trim-both (release-capture (~ "ls -1 ~a" dir)))
+                           (string-trim-both (release-capture (maak-fmt "ls -1 ~a" dir)))
                            #\newline)
                           '())))
           (loop (cdr places)
@@ -451,11 +472,11 @@ directory either, and a checkout is allowed to be a source tarball."
     (if (null? names)
         stale
         (let* ((name (car names))
-               (wanted (~ "^~a([0-9]+\\.[0-9]+\\.[0-9]+)" (regexp-quote prefix)))
+               (wanted (maak-fmt "^~a([0-9]+\\.[0-9]+\\.[0-9]+)" (regexp-quote prefix)))
                (found (string-match wanted name)))
           (if (and found
                    (not (string=? (match:substring found 1) version)))
-              (loop (cdr names) (cons (~ "~a/~a" dir name) stale))
+              (loop (cdr names) (cons (maak-fmt "~a/~a" dir name) stale))
               (loop (cdr names) stale))))))
 
 (define (release-sync! version)
@@ -486,7 +507,7 @@ directory either, and a checkout is allowed to be a source tarball."
   "Return TEXT as the body of an Org bullet, its later lines indented."
   (let ((lines (string-split (string-trim-both text) #\newline)))
     (string-join
-     (cons (car lines) (map (lambda (line) (~ "  ~a" line)) (cdr lines)))
+     (cons (car lines) (map (lambda (line) (maak-fmt "  ~a" line)) (cdr lines)))
      "\n")))
 
 (define (release-day) (string-trim-both (release-capture "date +%Y-%m-%d")))
@@ -495,7 +516,7 @@ directory either, and a checkout is allowed to be a source tarball."
 
 (define (release-maintainer)
   "Return the name and address a changelog entry is signed with."
-  (~ "~a <~a>"
+  (maak-fmt "~a <~a>"
      (string-trim-both (release-git-output (list "config" "user.name")))
      (string-trim-both (release-git-output (list "config" "user.email")))))
 
@@ -506,7 +527,7 @@ A release heading is `** v1.2.3' -- the level this file says its releases are
 written at, and a version that may carry the `v' the file gives it.  It is
 found by walking the matches rather than by anchoring with `^', which this
 regexp engine reads as the start of the whole string rather than of a line."
-  (let ((pattern (~ "~a(v?)([0-9]+\\.[0-9]+\\.[0-9]+)"
+  (let ((pattern (maak-fmt "~a(v?)([0-9]+\\.[0-9]+\\.[0-9]+)"
                     (regexp-quote (string-append changelog-level " ")))))
     (let loop ((offset 0))
       (let ((found (string-match pattern text offset)))
@@ -526,8 +547,8 @@ the entry was already there."
         #f
         (let* ((heading (release-changelog-heading text))
                (prefix (if heading (match:substring heading 1) ""))
-               (wanted (~ "~a ~a~a" changelog-level prefix version))
-               (entry (~ "~a ~a~a (~a)\n\n~a* Changed\n\n- ~a\n\n"
+               (wanted (maak-fmt "~a ~a~a" changelog-level prefix version))
+               (entry (maak-fmt "~a ~a~a (~a)\n\n~a* Changed\n\n- ~a\n\n"
                          changelog-level prefix version (release-day)
                          changelog-level (release-indent notes))))
           (if (string-contains text wanted)
@@ -535,12 +556,12 @@ the entry was already there."
               (if heading
                   (begin
                     (release-write changelog-file
-                                   (~ "~a~a~a"
+                                   (maak-fmt "~a~a~a"
                                       (substring text 0 (match:start heading))
                                       entry
                                       (substring text (match:start heading))))
                     changelog-file)
-                  (task-error "release: ~a has no release heading this task can find"
+                  (maak-task-error "release: ~a has no release heading this task can find"
                               #:args (list changelog-file)
                               #:hint "Write one as (** v0.0.1 (2026-01-01)).")))))))
 
@@ -549,10 +570,10 @@ the entry was already there."
   (let ((text (release-text debian-changelog-file)))
     (and text
          (let* ((package (or (release-match "^(\\S+) \\(" text) package-name))
-                (entry (~ "~a (~a-1) unstable; urgency=medium\n\n  * ~a\n\n -- ~a  ~a\n\n"
+                (entry (maak-fmt "~a (~a-1) unstable; urgency=medium\n\n  * ~a\n\n -- ~a  ~a\n\n"
                           package version (release-indent notes)
                           (release-maintainer) (release-stamp))))
-           (release-write debian-changelog-file (~ "~a~a" entry text))
+           (release-write debian-changelog-file (maak-fmt "~a~a" entry text))
            debian-changelog-file))))
 
 (define (release-spec! version notes)
@@ -564,10 +585,10 @@ the entry was already there."
     (and text (string-contains text "%changelog")
          (let* ((at (+ (string-contains text "%changelog")
                        (string-length "%changelog")))
-                (entry (~ "\n* ~a ~a - ~a\n- ~a"
+                (entry (maak-fmt "\n* ~a ~a - ~a\n- ~a"
                           stamp (release-maintainer) version
                           (release-indent notes))))
-           (release-write spec-file (~ "~a~a~a"
+           (release-write spec-file (maak-fmt "~a~a~a"
                                     (substring text 0 at)
                                     entry
                                     (substring text at)))
@@ -585,7 +606,7 @@ the entry was already there."
 
 A repository that keeps no notes file has none to point at, so the sentence
 says what that checkout does instead of describing one it does not have."
-  (~ "## Changed\n\n- ~a\n\n## Notes\n\n~a ~a: ~a\n"
+  (maak-fmt "## Changed\n\n- ~a\n\n## Notes\n\n~a ~a: ~a\n"
      (release-indent notes) package-name version
      (if changelog-file
          "the notes are the changelog's, and the tag is on the commit that wrote them."
@@ -604,25 +625,25 @@ says what that checkout does instead of describing one it does not have."
 A repository whose version lives in the tag has nothing to write into the tree,
 and the release commit is still the record the tag points at, so it is allowed
 to be empty."
-  (let ((message (~ "chore: Release v~a\n\nWrite ~a into the files that carry the version, and the notes\nthat say what the release is.\n\n~a"
+  (let ((message (maak-fmt "chore: Release v~a\n\nWrite ~a into the files that carry the version, and the notes\nthat say what the release is.\n\n~a"
                     version version notes)))
     (release-git (list "commit" "--allow-empty" "--all" "-m" message) #:verbose? #t)
     message))
 
 (define (release-tag! version)
   "Tag the release commit, and return the tag."
-  (let ((tag (~ "v~a" version)))
+  (let ((tag (maak-fmt "v~a" version)))
     (if (member tag (release-git-tags))
-        (task-error "release: ~a is already a tag; bump the version first"
+        (maak-task-error "release: ~a is already a tag; bump the version first"
                     #:args (list tag)
                     #:hint "Write the next version into the version source.")
         (begin
-          (release-git-tag tag #:message (~ "~a ~a" package-name version))
+          (release-git-tag tag #:message (maak-fmt "~a ~a" package-name version))
           tag))))
 
 (define (release-publish! version notes)
   "Push the release, and open it on the forge unless the tag workflow does."
-  (let* ((tag (~ "v~a" version))
+  (let* ((tag (maak-fmt "v~a" version))
          (branch (string-trim-both
                   (release-git-output (list "rev-parse" "--abbrev-ref" "HEAD")))))
     (release-git (list "push" "origin" branch) #:verbose? #t)
@@ -631,7 +652,7 @@ to be empty."
         (log-info "Tagged ~a; the tag workflow publishes the release." tag)
         (begin
           (release-run (list "gh" "release" "create" tag
-                     "--title" (~ "~a ~a" package-name version)
+                     "--title" (maak-fmt "~a ~a" package-name version)
                      "--notes" (release-body version notes))
                #:verbose? #t)
           (log-info "Released ~a ~a." package-name version)))))
@@ -657,14 +678,14 @@ that drifted is a release that would ship two answers to what it is."
                   version
                   (if (null? version-copies)
                       ""
-                      (~ " (~a file~a)"
+                      (maak-fmt " (~a file~a)"
                          (length version-copies)
                          (if (= 1 (length version-copies)) "" "s"))))
         (begin
           (for-each (lambda (each)
                       (log-error "~a says ~a" (car each) (cdr each)))
                     wrong)
-          (task-error "version-check: ~a file(s) disagree with ~a"
+          (maak-task-error "version-check: ~a file(s) disagree with ~a"
                       #:args (list (length wrong) version)
                       #:hint "Run `maak sync-version' to write the copies.")))))
 
@@ -695,28 +716,28 @@ the release and not everything a reader had in progress.  A version whose tag
 already exists is refused rather than retagged, and a release whose gate fails
 is not committed at all."
   (when (release-git-dirty?)
-    (task-error "release: the worktree is not clean"
+    (maak-task-error "release: the worktree is not clean"
                 #:hint "Commit or stash what is in progress, then run it again."))
   (let* ((version (if version
                       (begin
                         (unless (release-match "^([0-9]+\\.[0-9]+\\.[0-9]+)$" version)
-                          (task-error "release: ~a does not look like a version"
+                          (maak-task-error "release: ~a does not look like a version"
                                       #:args (list version)
                                       #:hint "Name one as X.Y.Z."))
                         (when version-source
                           (let ((text (release-text version-source)))
                             (unless text
-                              (task-error "release: no ~a in the working tree"
+                              (maak-task-error "release: no ~a in the working tree"
                                           #:args (list version-source)))
                             (release-write version-source
                                         (release-rewrite version-source-pattern
                                                          text version))))
                         version)
                       (release-version)))
-         (tag (~ "v~a" version))
+         (tag (maak-fmt "v~a" version))
          (notes (release-notes-text version notes)))
     (when (member tag (release-git-tags))
-      (task-error "release: ~a is already a tag; bump the version first"
+      (maak-task-error "release: ~a is already a tag; bump the version first"
                   #:args (list tag)
                   #:hint "Run `maak release X.Y.Z' with the next version."))
     (log-info "Releasing ~a ~a." package-name version)
@@ -730,7 +751,7 @@ is not committed at all."
       (unless (null? wrong)
         (for-each (lambda (each) (log-error "~a says ~a" (car each) (cdr each)))
                   wrong)
-        (task-error "release: the copies do not agree on ~a" #:args (list version))))
+        (maak-task-error "release: the copies do not agree on ~a" #:args (list version))))
     (release-gate!)
     (release-commit! version notes)
     (release-tag! version)

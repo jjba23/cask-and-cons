@@ -91,7 +91,8 @@ directory without leaving it.
 | =install-omniwm=           | install the OmniWM settings                                                               |
 | =install-emacs-bridge=     | install the settings Heks Emacs reads (=~/.emacs.d/cask-and-cons-bridge.el=)              |
 | =install-zsh=              | install =~/.zshrc= and the pager keymap                                                   |
-| =install-iterm=            | install the iTerm2 Dynamic Profile                                                        |
+| =install-kitty=            | install the Kitty configuration (=~/.config/kitty/kitty.conf=)                            |
+| =settings=                 | print every user setting with the value this machine ends up with                         |
 | =install-fontconfig=       | install the font configuration                                                            |
 | =install-jetbrains-fonts=  | install the JetBrains fonts                                                               |
 | =install-macos=            | converge the macOS =defaults= declared in =macos.scm=                                     |
@@ -108,7 +109,7 @@ directory without leaving it.
 
 Install targets are plain tasks named =install-<target>=; there is no separate
 =install= sub-command. =hr= runs, in order: brew, brew-autoupdate, nix, git, gpg,
-omniwm, emacs-bridge, zsh, iterm, fontconfig, jetbrains-fonts, macos, skhd, mcp.
+omniwm, emacs-bridge, zsh, kitty, fontconfig, jetbrains-fonts, macos, skhd, mcp.
 
 ** Composing tasks
 
@@ -162,7 +163,7 @@ through =gh=. NOTES is a sentence, or the name of a file that holds it.
 * Homebrew
 
 Taps, formulae and casks are declared in =src/cask-and-cons/brew.scm= and
-installed with =maak install-brew=. Casks include =iterm2=, =omniwm=,
+installed with =maak install-brew=. Casks include =kitty=, =omniwm=,
 =emacs-plus-app@master=, =claude-code=, =kotlin-lsp= and others. A machine can add
 more from =~/.config/cask-and-cons/brew-settings.scm=.
 
@@ -285,24 +286,48 @@ read:
 Not covered, on purpose: Dock tiles (=persistent-apps= holds binary bookmarks)
 and the Caps Lock to Control mapping.
 
-* iTerm2
+* Kitty
+
+[[https://sw.kovidgoyal.net/kitty/][Kitty]] is the terminal (it replaced iTerm2), installed as the =kitty= cask.
 
 #+begin_src shell
-maak install-iterm
+maak install-kitty
 #+end_src
 
-This writes an iTerm2 Dynamic Profile to
-=~/Library/Application Support/iTerm2/DynamicProfiles/cask-and-cons.json=,
-generated from =src/cask-and-cons/iterm.scm=, and makes it the default profile.
-It follows =global-theme= and =font-mono= from =user-settings.scm=, so colours
-(foreground, background, cursor, selection, ANSI) and the font match Heks Emacs.
-It also sets Left/Right Option to Esc+ (Meta), 100k lines of scrollback, and the
-window transparency and blur. Restart iTerm2 after the first run.
+This writes =~/.config/kitty/kitty.conf= from =src/cask-and-cons/kitty.scm=, the
+macOS half of heks-linux's =(heks-linux kitty)=, and signals a running Kitty to
+reload it. It follows =global-theme= and =font-mono= from =user-settings.scm=, so
+colours (foreground, background, cursor, selection, ANSI) and the font match Heks
+Emacs. Option is Meta (=macos_option_as_alt=), with 100k lines of scrollback and
+the window transparency and blur.
 
-A machine override at =~/.config/cask-and-cons/iterm-settings.scm= can tweak
-=iterm-window-opacity=, =iterm-window-blur=, =iterm-font-size= and the rest.
-Emacs-style key mappings (e.g. ~C-v~ for page down) are not generated; add them
-in the profile's Keys tab.
+Keyboard, as in Heks: no bare Emacs or readline chord is claimed (Kitty cannot
+hand a chord back to Emacs). The terminal's own commands sit behind a one-shot
+prefix shaped like ~C-x~, which is ~C-S-x~: ~t~ tab, ~2~ / ~3~ splits, ~o~ other
+window, ~0~ / ~1~ close windows, ~k~ close tab, ~[~ / ~]~ scrollback, ~=~ / ~-~ /
+~C-0~ font size. Kitty's defaults (Cmd+T, Cmd+C, ...) are untouched.
+
+A machine override at =~/.config/cask-and-cons/kitty-settings.scm= can tweak
+=kitty-window-opacity=, =kitty-window-blur=, =kitty-font-size= and the rest.
+
+* Local settings
+
+Every cross-module setting in =(cask-and-cons user-settings)= is a parameter
+(theme, the three fonts, notes directory, Emacs clone dir), as in heks-linux.
+A machine sets them, one line each, in
+=~/.config/cask-and-cons/local-settings.scm= (=$XDG_CONFIG_HOME= is honoured):
+
+#+begin_src scheme
+(global-theme 'modus-vivendi-tinted)
+(font-mono "Iosevka Term")
+(font-mono-postscript-name "IosevkaTerm-Regular")
+#+end_src
+
+The file is loaded into the settings module at its end, before any consumer reads
+a value, so one line re-themes Kitty and Emacs together. =maak settings= prints
+the resulting values and whether the file exists. Settings that only one module
+owns live in that module's =<module>-settings.scm= (=kitty-settings.scm=,
+=skhd-settings.scm=, =brew-settings.scm=, ...), same mechanism.
 
 * Emacs
 
@@ -398,16 +423,19 @@ Mod and Option as Alt. Every shortcut is customisable in Settings > Hotkeys.
 | Command + Shift + Page Up / Down        | Move the column to the previous / next workspace |
 | Control + Option + Left / Right         | Focus the previous / next monitor             |
 | Control + Option + Shift + Arrow Keys   | Move the window to the monitor in that direction |
-| Option + `                              | Toggle the Quake Terminal                     |
-| Command + Return, Command + T           | Open iTerm2 (skhd)                            |
+| Option + `                              | Toggle the Quake Terminal (Kitty provider)    |
+| Command + Return, Command + T           | Open Kitty (skhd)                             |
 | Command + /                             | Open Raycast (skhd)                           |
 | Command + E                             | Open an Emacs frame (skhd)                    |
-| Command + Shift + E                     | Open a terminal Emacs client (skhd)           |
+| Command + Shift + E                     | Open an Emacs client in Kitty (skhd)          |
 | Command + Shift + T                     | Open an Eshell window (skhd)                  |
 | Command + D                             | Open Finder (skhd)                            |
 
-Deliberately not taken from niri, because macOS needs them for editing:
-Command + C, V, X, A, S, Q, M, L, P, I.
+Deliberately not taken from heks-linux, because macOS needs them for editing or
+system use: Command + C, V, X, A, S (capture), Q (quit; niri's close alias), M
+(minimize; maximize-column moved to Command + Shift + M), L (lock), H (welcome),
+I (browser), J (assistant), Y (clipboard). The screenshot, clipboard and wallpaper
+verbs are macOS' own (Cmd + Shift + 3/4/5, Raycast's clipboard history).
 
 * ZSH
 
