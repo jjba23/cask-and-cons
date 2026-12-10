@@ -47,6 +47,7 @@
     "kubectl"
     "ripgrep"
     "ktlint"
+    "dockutil"
     "mongocli"
     "fd"
     "bat"

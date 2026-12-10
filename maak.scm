@@ -40,6 +40,8 @@
   #:declarative? #f
   #:use-module (cask-and-cons brew)
   #:use-module (cask-and-cons check)
+  #:use-module (cask-and-cons desktop)
+  #:use-module (cask-and-cons runtimes)
   #:use-module (cask-and-cons launchd)
   #:use-module (cask-and-cons repos)
   #:use-module (cask-and-cons confluence)
@@ -63,6 +65,7 @@
                   install-launchd install-repos
                   install-macos install-mcp install-nix install-omniwm install-skhd
                   install-zsh settings version version-check sync-version release)
+  #:re-export (install-runtimes install-dock install-login-items install-touch-id)
   #:re-export (install-emacs-bridge install-fontconfig
                                     install-jetbrains-fonts login-confluence
                                     sync-confluence)
@@ -277,9 +280,11 @@ Settings live in (cask-and-cons user-settings); a machine overrides them in
 (define install-tasks
   ;; Order matters: brew provides what the later tasks call.
   (list install-brew install-brew-autoupdate install-nix install-git install-gpg install-omniwm
-        install-emacs-bridge install-zsh install-kitty install-fontconfig
-        install-jetbrains-fonts install-macos install-skhd install-launchd
-        install-mcp install-repos
+        install-emacs-bridge install-zsh install-runtimes install-kitty
+        install-fontconfig install-jetbrains-fonts install-macos install-dock
+        install-login-items install-skhd install-launchd install-mcp install-repos
+        ;; Last: asks for the password, from a terminal only.
+        install-touch-id
         ;; install-confluence
         ))
 

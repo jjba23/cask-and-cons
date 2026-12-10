@@ -16,7 +16,9 @@
 ;;;   included;
 ;;; - the declared Homebrew taps, formulae, casks and App Store apps with what
 ;;;   is installed;
-;;; - the declared repositories with the checkouts that exist.
+;;; - the declared repositories with the checkouts that exist;
+;;; - the language runtimes (nvm, SDKMAN, npm globals), the Dock tiles, the login
+;;;   items and Touch ID for sudo.
 ;;;
 ;;; It exits non-zero when anything differs, so it can gate a script.  What it
 ;;; does not know is anything the machine has that no module declares; that is
@@ -31,11 +33,13 @@
   #:use-module (ice-9 textual-ports)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons brew)
+  #:use-module (cask-and-cons desktop)
   #:use-module (cask-and-cons fonts)
   #:use-module (cask-and-cons kitty)
   #:use-module (cask-and-cons launchd)
   #:use-module (cask-and-cons omniwm)
   #:use-module (cask-and-cons repos)
+  #:use-module (cask-and-cons runtimes)
   #:use-module (cask-and-cons skhd)
   #:use-module (cask-and-cons zsh)
   #:export (check-files check-machine))
@@ -125,7 +129,9 @@
                   (report-list "App Store apps" (assoc-ref drift 'mas))))
          (repos (report-list "repositories"
                              (map car (repositories-missing))))
-         (total (+ files brew repos)))
+         (runtimes (report-list "runtimes" (runtimes-missing)))
+         (desktop (report-list "dock, login items, Touch ID" (desktop-missing)))
+         (total (+ files brew repos runtimes desktop)))
     (if (zero? total)
       (log-success "The machine matches its declaration")
       (begin

@@ -47,7 +47,9 @@ the copies afterwards.
    (use https until the SSH keys are restored).
 5. =./bootstrap=, then in a new shell: =maak home-reconfigure= (zsh alias =hr=
    afterwards).  It installs the brew packages and casks, the App Store apps
-   (signed in to the App Store first), the Nix tools and every configuration.
+   (signed in to the App Store first), the Nix tools, Node, Java and Maven, every
+   configuration, the Dock, the login items and Touch ID for sudo (which asks for
+   your password once).
 6. Put =~/.config/cask-and-cons/local-settings.scm= back, or write a new one;
    =maak settings= prints what is in force.  Anything machine-specific (theme,
    fonts, Kitty opacity) belongs there or in a =<module>-settings.scm=.
@@ -65,17 +67,17 @@ None of this can be scripted without a management profile.
   and OmniWM; Full Disk Access where an app asks.
 - Ice: Settings > General > Launch at login; Cmd-drag the menu bar icons you want
   hidden to its left.
-- Login items for Raycast, Caffeine, Podman Desktop and OneDrive.
+- Automation permission for System Events, the first time =install-login-items=
+  runs (OneDrive adds its own login item once you sign in).
 - Raycast: sign in, or import your exported settings.
-- Dock: the pinned apps are not declared.
 
 * Not yet automated
 
 These exist on the old machine and are still done by hand; each is a candidate
 for a task.
 
-- Node (nvm) and Java/Maven (sdkman) versions, and the =devai-cli= npm global.
-- Dock tiles, login items, Touch ID for =sudo=, Rectangle, Stats and Caffeine
-  preferences.
+- Preferences of apps with no settings yet (Rectangle, Stats): declare their
+  =defaults= domains in =macos.scm= once they exist.
+- Raycast's own settings (export them, or sign in to sync).
 - Things the machine has that no module declares: =maak check= reads from the
   declaration towards the machine, not the other way round.

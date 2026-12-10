@@ -93,6 +93,10 @@ directory without leaving it.
 | =install-zsh=              | install =~/.zshrc= and the pager keymap                                                   |
 | =check=                    | report how this machine differs from its declaration (read-only; exits 1 on drift)       |
 | =install-launchd=          | install the skhd agent and the keyboard map agent (Caps Lock to Control)                  |
+| =install-runtimes=         | install nvm, Node, SDKMAN, Java, Maven and the npm globals declared in =runtimes.scm=     |
+| =install-dock=             | make the Dock hold the apps and folders declared in =desktop.scm=                         |
+| =install-login-items=      | add the apps declared in =desktop.scm= to the login items                                 |
+| =install-touch-id=         | enable Touch ID for sudo (asks for the password once, from a terminal)                    |
 | =install-repos=            | clone the repositories declared in =user-settings.scm= that are missing                   |
 | =install-kitty=            | install the Kitty configuration (=~/.config/kitty/kitty.conf=)                            |
 | =settings=                 | print every user setting with the value this machine ends up with                         |
@@ -347,6 +351,32 @@ keys of an ISO keyboard. No per-keyboard System Settings click, no extra app.
 
 =maak install-repos= clones what =repositories= in =user-settings.scm= declares
 and is missing; it never touches a checkout that is there.
+
+* Runtimes and the desktop
+
+=maak install-runtimes= installs what the prerequisites section used to ask for
+by hand, from =runtimes.scm=: nvm (=nvm-version=) and the Node versions
+(=node-versions=, the first is the default), SDKMAN and its candidates
+(=sdkman-candidates=: Java and Maven), and the npm globals (=npm-globals=). What is
+installed is read from the directories the tools create, so a run that finds
+everything does nothing, and the installers are told not to edit your shell rc
+files (=~/.zshrc= is generated and already sources both).
+
+=desktop.scm= covers what the =defaults= database cannot. =install-dock= keeps the
+Dock tiles to =dock-apps= and =dock-folders= with =dockutil=, and rewrites the Dock
+only when the live tiles differ. =install-login-items= adds the =login-items=
+that are missing, through System Events (macOS asks for Automation permission
+once); other login items, such as a helper an app added itself, are left alone.
+=install-touch-id= writes =pam_tid= to =/etc/pam.d/sudo_local= (which survives
+macOS updates) and needs a terminal to ask for the password.
+
+All of it is a parameter, so a machine overrides it in
+=~/.config/cask-and-cons/runtimes-settings.scm= or =desktop-settings.scm=, and
+=maak check= reports the differences.
+
+Caffeine's two preferences are in =macos.scm=. Rectangle and Stats have no
+preferences on this machine yet, so there is nothing to declare; add their
+domains to =macos.scm= once they are set.
 
 * Local settings
 

@@ -96,6 +96,10 @@
     ("com.jordanbaird.Ice"
      (EnableAlwaysHiddenSection . #t))
 
+    ("com.intelliscapesolutions.caffeine"
+     (ActivateOnLaunch . #t)
+     (SuppressLaunchMessage . #t))
+
     ("com.apple.WindowManager"
      (AppWindowGroupingBehavior . 1)
      (EnableTiledWindowMargins . #f)
