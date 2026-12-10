@@ -13,7 +13,8 @@
   #:use-module (ice-9 popen)
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-1)
-  #:export (brew-taps brew-formulae brew-casks brew-mas-apps brew-autoupdate-schedule
+  #:export (brew-taps brew-formulae brew-casks brew-mas-apps brew-missing
+                      brew-autoupdate-schedule
                       install-brew-packages install-brew-autoupdate-agent))
 
 (define brew-autoupdate-schedule
@@ -128,6 +129,28 @@
                       (loop (cons l acc)))))))
     (close-pipe port) lines))
 
+(define (shell-lines command)
+  "Run @var{command} through the shell; return its stdout lines as a list."
+  (let* ((port (open-pipe command OPEN_READ))
+         (lines (let loop ((acc '()))
+                  (let ((line (read-line port)))
+                    (if (eof-object? line)
+                      (reverse acc)
+                      (loop (cons line acc)))))))
+    (close-pipe port)
+    lines))
+
+(define (brew-installed-names kind)
+  "Return every name an installed formula or cask answers to (KIND is
+@code{formulae} or @code{casks}): its name, its full name and its aliases, so
+@code{gpg} counts as installed when @code{gnupg} is."
+  (shell-lines
+   (if (eq? kind 'formulae)
+     (string-append "brew info --json=v2 --installed | "
+                    "jq -r '.formulae[] | (.name, .full_name, (.aliases[]?))'")
+     (string-append "brew info --json=v2 --installed | "
+                    "jq -r '.casks[] | (.token, .full_token, (.old_tokens[]?))'"))))
+
 (define (short-name name)
   (last (string-split name #\/)))
 
@@ -158,6 +181,25 @@
     (close-pipe port)
     ids))
 
+(define (brew-missing)
+  "Return what is declared and not installed, as an association list with the
+keys @code{taps}, @code{formulae}, @code{casks} and @code{mas}."
+  (load-local-overrides '(cask-and-cons brew) 'brew-settings)
+  (let ((have (if (zero? (system* "which" "mas"))
+                (mas-installed-ids)
+                '())))
+    (list (cons 'taps
+                (remove (lambda (tap) (member tap (brew-output "tap"))) brew-taps))
+          (cons 'formulae
+                (missing brew-formulae (brew-installed-names 'formulae)))
+          (cons 'casks
+                (missing (append brew-casks (font-casks))
+                         (brew-installed-names 'casks)))
+          (cons 'mas
+                (map cdr
+                     (remove (lambda (app) (member (car app) have))
+                             brew-mas-apps))))))
+
 (define (install-mas-apps!)
   "Install the App Store apps of @code{brew-mas-apps} that are missing.
 Skipped with a warning when @command{mas} is absent: an App Store sign-in
@@ -183,8 +225,8 @@ and carries on."
   (load-local-overrides '(cask-and-cons brew)
                         'brew-settings)
   (let ((tapped (brew-output "tap"))
-        (formulae (brew-output "list" "--formula" "-1"))
-        (casks (brew-output "list" "--cask" "-1")))
+        (formulae (brew-installed-names 'formulae))
+        (casks (brew-installed-names 'casks)))
     (for-each (lambda (tap)
                 (unless (member tap tapped)
                   (log-info "Tapping ~a" tap)

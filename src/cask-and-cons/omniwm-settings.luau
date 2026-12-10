@@ -73,6 +73,12 @@ local settings: OmniWMSettings = {
             minHeight = 320,
             minWidth = 660,
         },
+        {
+            bundleId = "com.microsoft.Teams",
+            id = "178BB30A-77F0-4EC9-990F-A27DA696B2F6",
+            layout = "float",
+            appNameSubstring = "Microsoft Teams",
+        },
     },
     appTheming = {
         custom = {},
@@ -133,7 +139,7 @@ local settings: OmniWMSettings = {
         edgeNavigationInterval = 1.5,
         followsMouse = false,
         followsMouseOnlyFullyVisible = false,
-        followsWindowToMonitor = false,
+        followsWindowToMonitor = true,
         lockModifier = "off",
         moveCrossesMonitorAtEdge = false,
         moveMouseToFocusedWindow = false,

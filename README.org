@@ -91,6 +91,9 @@ directory without leaving it.
 | =install-omniwm=           | install the OmniWM settings                                                               |
 | =install-emacs-bridge=     | install the settings Heks Emacs reads (=~/.emacs.d/cask-and-cons-bridge.el=)              |
 | =install-zsh=              | install =~/.zshrc= and the pager keymap                                                   |
+| =check=                    | report how this machine differs from its declaration (read-only; exits 1 on drift)       |
+| =install-launchd=          | install the skhd agent and the keyboard map agent (Caps Lock to Control)                  |
+| =install-repos=            | clone the repositories declared in =user-settings.scm= that are missing                   |
 | =install-kitty=            | install the Kitty configuration (=~/.config/kitty/kitty.conf=)                            |
 | =settings=                 | print every user setting with the value this machine ends up with                         |
 | =install-fontconfig=       | install the font configuration                                                            |
@@ -325,6 +328,25 @@ and Screen Recording when it prompts (System Settings > Privacy & Security),
 turn on Settings > General > Launch at login, and Cmd-drag the icons you want
 hidden to the left of Ice's divider (Cmd-drag into the always-hidden section for
 the ones that should never show).
+
+* Check, and the launchd agents
+
+=maak check= compares the machine with what the modules declare and changes
+nothing: every generated file (Kitty, skhd, fontconfig, =~/.zshrc=, OmniWM, the
+launchd agents) against what the module would write now, with a short diff of
+what differs; the Homebrew taps, formulae, casks and App Store apps against what
+is installed (an alias such as =gpg= counts for =gnupg=); and the declared
+repositories against the checkouts. It exits 1 on any difference.
+
+=maak install-launchd= writes two agents, replacing skhd's own
+=--install-service= plist, whose PATH was a frozen copy of one shell's: skhd with
+a short stable PATH, and =org.jointhefreeworld.caco.keymap=, which runs =hidutil=
+at login to make Caps Lock a Control key (=caps-lock-to-control?=, as on
+heks-linux) and, with =iso-backtick-swap?=, to swap the backtick and section-sign
+keys of an ISO keyboard. No per-keyboard System Settings click, no extra app.
+
+=maak install-repos= clones what =repositories= in =user-settings.scm= declares
+and is missing; it never touches a checkout that is there.
 
 * Local settings
 

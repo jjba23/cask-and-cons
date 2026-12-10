@@ -39,6 +39,9 @@
   #:use-module ((maak maak) #:hide (log-info log-error))
   #:declarative? #f
   #:use-module (cask-and-cons brew)
+  #:use-module (cask-and-cons check)
+  #:use-module (cask-and-cons launchd)
+  #:use-module (cask-and-cons repos)
   #:use-module (cask-and-cons confluence)
   #:use-module (cask-and-cons emacs)
   #:use-module (cask-and-cons fonts)
@@ -54,11 +57,12 @@
   #:use-module (cask-and-cons zsh)
   #:use-module (ice-9 ftw)
   #:use-module (ice-9 regex)
-  #:export (compile-sources default diagrams docs home-reconfigure install-brew
-                            install-brew-autoupdate
-                            install-confluence install-git install-gpg install-kitty
-                            install-macos install-mcp install-nix install-omniwm install-skhd
-                            install-zsh settings version version-check sync-version release)
+  #:export (check compile-sources default diagrams docs home-reconfigure install-brew
+                  install-brew-autoupdate
+                  install-confluence install-git install-gpg install-kitty
+                  install-launchd install-repos
+                  install-macos install-mcp install-nix install-omniwm install-skhd
+                  install-zsh settings version version-check sync-version release)
   #:re-export (install-emacs-bridge install-fontconfig
                                     install-jetbrains-fonts login-confluence
                                     sync-confluence)
@@ -230,6 +234,21 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
   "Install the Kitty configuration (colours, font, Meta key, Emacs layer)."
   (install-kitty-config))
 
+(define (install-launchd)
+  "Install the skhd and keyboard map (Caps Lock to Control) launchd agents."
+  (install-launchd-agents))
+
+(define (install-repos)
+  "Clone the repositories declared in user-settings that are not there yet."
+  (install-repositories))
+
+(define (check)
+  "Report how this machine differs from its declaration; exit 1 if it does.
+
+Compares every generated file, the Homebrew and App Store apps and the
+repositories with what the modules declare.  It changes nothing."
+  (check-machine))
+
 (define (settings)
   "Print every user setting, with the value this machine ends up with.
 
@@ -259,7 +278,8 @@ Settings live in (cask-and-cons user-settings); a machine overrides them in
   ;; Order matters: brew provides what the later tasks call.
   (list install-brew install-brew-autoupdate install-nix install-git install-gpg install-omniwm
         install-emacs-bridge install-zsh install-kitty install-fontconfig
-        install-jetbrains-fonts install-macos install-skhd install-mcp
+        install-jetbrains-fonts install-macos install-skhd install-launchd
+        install-mcp install-repos
         ;; install-confluence
         ))
 

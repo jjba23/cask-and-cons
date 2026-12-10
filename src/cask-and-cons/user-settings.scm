@@ -28,7 +28,8 @@
   #:declarative? #f
   #:use-module (cask-and-cons prelude)
   #:use-module (srfi srfi-1)
-  #:export (notes-directory emacs-clone-dir global-theme theme-names
+  #:export (notes-directory emacs-clone-dir caps-lock-to-control?
+                            iso-backtick-swap? repositories global-theme theme-names
                             theme-emacs-theme theme-dark? theme-palette
                             font-sans font-serif font-mono font-casks
                             font-mono-postscript-name
@@ -143,6 +144,14 @@
               ("selection_bg" unquote selection))
             (or (assq-ref theme-ansi-overrides name) '()))))
 
+;;; Caps Lock acts as Control, as on heks-linux (`heks-linux-caps-to-ctrl?');
+;;; installed as a login agent by `maak install-launchd'.
+(define caps-lock-to-control? (make-parameter #t))
+
+;;; ISO keyboards: swap the backtick and the section-sign key, which the layout
+;;; puts in the opposite places to an ANSI one.
+(define iso-backtick-swap? (make-parameter #f))
+
 ;;; Where the notes live.  One place for every consumer: the Emacs bridge sets
 ;;; heks/notes-dir to it and the ZSH config exports it as $NOTES_DIR for the
 ;;; `n' command.  $HOME is understood by both (the Emacs side turns it into ~).
@@ -150,6 +159,21 @@
 
 ;;; Where Heks Emacs is checked out; the bridge hands it to Emacs.
 (define emacs-clone-dir (make-parameter "~/Hacking/heks-emacs"))
+
+;;; The repositories a machine keeps, as (DIRECTORY . URL); `maak install-repos'
+;;; clones the missing ones and `maak check' reports them.  Add private or work
+;;; ones in local-settings.scm with
+;;; (repositories (append (repositories) '(("~/Work/x" . "git@..."))))
+(define repositories
+  (make-parameter
+   '(("~/Hacking/cask-and-cons" . "https://github.com/jjba23/cask-and-cons.git")
+     ("~/Hacking/heks-emacs" . "https://github.com/jjba23/heks-emacs.git")
+     ("~/Hacking/private-notes" . "https://github.com/jjba23/private-notes.git")
+     ("~/Hacking/scriba" . "https://github.com/jjba23/scriba.git")
+     ("~/Hacking/sift" . "https://github.com/jjba23/sift.git")
+     ("~/Hacking/navigisto" . "https://github.com/jjba23/navigisto.git")
+     ("~/Hacking/work-atlas" . "https://github.com/jjba23/work-atlas.git")
+     ("~/Hacking/guile-documenta" . "https://github.com/jjba23/guile-dokgen.git"))))
 
 ;;; --- Introspection ---
 
@@ -162,7 +186,10 @@
         (cons 'font-mono-postscript-name font-mono-postscript-name)
         (cons 'font-casks font-casks)
         (cons 'notes-directory notes-directory)
-        (cons 'emacs-clone-dir emacs-clone-dir)))
+        (cons 'emacs-clone-dir emacs-clone-dir)
+        (cons 'caps-lock-to-control? caps-lock-to-control?)
+        (cons 'iso-backtick-swap? iso-backtick-swap?)
+        (cons 'repositories repositories)))
 
 (define (local-settings-file)
   "Return the path of this machine's @file{local-settings.scm}."

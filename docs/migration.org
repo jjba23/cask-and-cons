@@ -15,7 +15,7 @@ hand.  Work through it top to bottom; the order is the dependency order.
   - =~/.kube=, =~/.azure=, =~/.terraform.d=, =~/.npmrc=, =~/.m2=.
   - Loose work files in =~/Documents=, =~/Desktop= and =~/Downloads= (about 10 GB
     in Downloads), and any local database dumps.
-- Export the OmniWM settings you want to keep:
+- Export the OmniWM settings you want to keep (=maak check= reports the drift):
   =cp ~/.config/omniwm/settings.luau src/cask-and-cons/omniwm-settings.luau=,
   then take the monitor entries (=monitors.ranking=, =routing.arrangements=) out
   by hand: they name this desk's displays.
@@ -52,7 +52,9 @@ the copies afterwards.
    =maak settings= prints what is in force.  Anything machine-specific (theme,
    fonts, Kitty opacity) belongs there or in a =<module>-settings.scm=.
 7. Restore the secrets above, then =maak install-gpg= and =maak install-mcp=.
-8. Clone the repositories again (same list as above).
+8. =maak install-repos= clones the declared repositories (https; the SSH keys are
+   back by now, so switch the remotes if you prefer ssh).  =maak check= then
+   says what is still different; it should end with "matches its declaration".
 
 * What macOS makes you click
 
@@ -64,8 +66,6 @@ None of this can be scripted without a management profile.
 - Ice: Settings > General > Launch at login; Cmd-drag the menu bar icons you want
   hidden to its left.
 - Login items for Raycast, Caffeine, Podman Desktop and OneDrive.
-- Caps Lock to Control, and the ISO backtick swap: System Settings > Keyboard >
-  Keyboard Shortcuts > Modifier Keys, per keyboard.
 - Raycast: sign in, or import your exported settings.
 - Dock: the pinned apps are not declared.
 
@@ -75,8 +75,7 @@ These exist on the old machine and are still done by hand; each is a candidate
 for a task.
 
 - Node (nvm) and Java/Maven (sdkman) versions, and the =devai-cli= npm global.
-- The =skhd= launchd agent (=skhd --install-service=).
 - Dock tiles, login items, Touch ID for =sudo=, Rectangle, Stats and Caffeine
   preferences.
-- A list of repositories to clone, and a =maak check= that reports how the machine
-  differs from this description.
+- Things the machine has that no module declares: =maak check= reads from the
+  declaration towards the machine, not the other way round.
