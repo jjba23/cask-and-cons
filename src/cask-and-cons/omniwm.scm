@@ -1,21 +1,20 @@
 ;;; cask-and-cons
 
-;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
+;;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
-;; SPDX-License-Identifier: MIT
+;;; SPDX-License-Identifier: MIT
 
 (define-module (cask-and-cons omniwm)
   #:declarative? #t
-  #:use-module (ice-9 textual-ports)
   #:use-module (cask-and-cons prelude)
-  #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 textual-ports)
   #:export (omniwm-config install-omniwm-config omniwm-config-dir
                           omniwm-filename))
 
-;; Since OmniWM 0.9.0 settings are a Luau file (settings.luau). We ship
-;; the file OmniWM generated from our old settings.toml and edit values
-;; in place. OmniWM only converts a legacy settings.toml when
-;; settings.luau is missing, so never install the TOML again.
+;;; Since OmniWM 0.9.0 settings are a Luau file (settings.luau). We ship
+;;; the file OmniWM generated from our old settings.toml and edit values
+;;; in place. OmniWM only converts a legacy settings.toml when
+;;; settings.luau is missing, so never install the TOML again.
 (define omniwm-config-source
   (%search-load-path "cask-and-cons/omniwm-settings.luau"))
 

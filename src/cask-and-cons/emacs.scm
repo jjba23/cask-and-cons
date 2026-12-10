@@ -6,9 +6,9 @@
 
 (define-module (cask-and-cons emacs)
   #:declarative? #t
-  #:use-module (ice-9 pretty-print)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 pretty-print)
   #:export (emacs-bridge-forms install-emacs-bridge emacs-bridge-dir
                                emacs-bridge-filename))
 

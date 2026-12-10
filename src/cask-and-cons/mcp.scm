@@ -9,9 +9,9 @@
 
 (define-module (cask-and-cons mcp)
   #:declarative? #f
-  #:use-module (srfi srfi-1)
-  #:use-module (ice-9 match)
   #:use-module (cask-and-cons prelude)
+  #:use-module (ice-9 match)
+  #:use-module (srfi srfi-1)
   #:export (mcp-servers
             copilot-allowed-urls
             install-mcp-config))
@@ -39,7 +39,8 @@ the others are skipped with a warning instead of emitting a broken config."
                                        (or (not v) (string-null? v))))
                                    (cddr s))))
               (when (pair? missing)
-                (log-warning "Skipping MCP server ~a: ~a not set (export it and re-run install-mcp)"
+                (log-warning (string-append "Skipping MCP server ~a: ~a not set "
+                                            "(export it and re-run install-mcp)")
                              (car s)
                              (string-join (map cdr missing) ", ")))
               (null? missing)))
@@ -69,7 +70,7 @@ the others are skipped with a warning instead of emitting a broken config."
   (let ((pad (make-string (* 2 indent) #\space))
         (pad+ (make-string (* 2 (+ indent 1)) #\space)))
     (match x
-      (('obj . pairs)
+      [('obj . pairs)
        (if (null? pairs)
          "{}"
          (string-append "{\n"
@@ -80,19 +81,19 @@ the others are skipped with a warning instead of emitting a broken config."
                                                            (json (cdr p)
                                                                  (+ indent 1))))
                                           pairs) ",\n")
-                        "\n" pad "}")))
-      ((? string?) (json-string x))
-      (#t "true")
-      (#f "false")
-      ((? list?) (string-append "["
+                        "\n" pad "}"))]
+      [(? string?) (json-string x)]
+      [#t "true"]
+      [#f "false"]
+      [(? list?) (string-append "["
                                 (string-join (map (lambda (i)
                                                     (json i indent)) x) ", ")
-                                "]")))))
+                                "]")])))
 
 (define (headers-obj headers expand)
   "Headers as a JSON object, each value being @var{expand} of its env var."
   `("headers" . (obj ,@(map (lambda (h)
-                              `(,(car h) . ,(expand (cdr h))))
+                              `(,(car h) unquote (expand (cdr h))))
                             headers))))
 
 (define (servers-json key extra expand)
@@ -101,7 +102,7 @@ additional (name . value) pairs merged into each server entry."
   (string-append
    (json `(obj (,key . (obj ,@(map (lambda (s)
                                      `(,(car s) . (obj ("type" . "http")
-                                                       ("url" . ,(cadr s))
+                                                       ("url" unquote (cadr s))
                                                        ,@(if (null? (cddr s))
                                                            '()
                                                            (list (headers-obj
@@ -135,21 +136,19 @@ additional (name . value) pairs merged into each server entry."
                "settings.json"
                (string-append
                 (json `(obj ("mouse" . #f)
-                            ("allowedUrls" . ,(copilot-allowed-urls)))
+                            ("allowedUrls" unquote (copilot-allowed-urls)))
                       0)
                 "\n"))
   ;; ECA (remote servers only need a url)
-  (write-json! (format #f "~a/.config/eca" (home))
-               "config.json"
-               (json `(obj ("mcpServers"
-                            . (obj ,@(map (lambda (s)
-                                            `(,(car s) . (obj ("url" . ,(cadr s))
-                                                              ,@(if (null? (cddr s))
-                                                                  '()
-                                                                  (list (headers-obj
-                                                                         (cddr s)
-                                                                         (lambda (v)
-                                                                           (string-append "${env:" v "}"))))))))
-                                          (active-mcp-servers)))))
-                     0))
+  (let* ((env-ref (lambda (v) (string-append "${env:" v "}")))
+         (eca-server (lambda (s)
+                       `(,(car s) . (obj ("url" unquote (cadr s))
+                                         ,@(if (null? (cddr s))
+                                             '()
+                                             (list (headers-obj (cddr s) env-ref))))))))
+    (write-json! (format #f "~a/.config/eca" (home))
+                 "config.json"
+                 (json `(obj ("mcpServers"
+                              . (obj ,@(map eca-server (active-mcp-servers)))))
+                       0)))
   (log-success "Installed MCP configuration"))

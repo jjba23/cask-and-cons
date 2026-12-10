@@ -1,8 +1,8 @@
 ;;; cask-and-cons
 
-;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
+;;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
-;; SPDX-License-Identifier: MIT
+;;; SPDX-License-Identifier: MIT
 
 (define-module (cask-and-cons nix)
   #:declarative? #f
@@ -16,7 +16,7 @@
 (define (nix-bin)
   "The nix executable: the one on PATH, else the default multi-user install."
   (or (search-path (string-split (or (getenv "PATH") "") #\:) "nix")
-      "/nix/var/nix/profiles/default/bin/nix"))
+    "/nix/var/nix/profiles/default/bin/nix"))
 
 (define (run! . argv)
   (log-info "$ ~{~a~^ ~}" argv)
@@ -30,9 +30,9 @@
 and the rest, see flake.nix) into the user's Nix profile as one entry,
 @code{caco-tools}.  Running it again replaces the entry, which is how the
 pinned versions are updated."
-  (let* ((nix (nix-bin))
-         (flags '("--extra-experimental-features" "nix-command flakes"))
-         (ref (string-append "path:" (flake-dir))))
+  (let ((nix (nix-bin))
+        (flags '("--extra-experimental-features" "nix-command flakes"))
+        (ref (string-append "path:" (flake-dir))))
     ;; `path:' so that flake.nix need not be tracked by git.
     (apply system* nix (append flags '("profile" "remove" "caco-tools")))
     (apply run! nix (append flags

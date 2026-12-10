@@ -32,10 +32,10 @@
 
 (define-module (cask-and-cons confluence)
   #:declarative? #f
+  #:use-module (cask-and-cons prelude)
   #:use-module (ice-9 popen)
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-1)
-  #:use-module (cask-and-cons prelude)
   #:export (confluence-base-url confluence-email confluence-spaces
                                 confluence-destination
                                 confluence-request-delay
@@ -108,7 +108,8 @@
   (when (eq? (confluence-auth) 'token)
     (let ((token (read-token)))
       (unless token
-        (log-error "No API token: add it to the keychain (service ~a) or set CONFLUENCE_API_TOKEN"
+        (log-error (string-append "No API token: add it to the keychain (service ~a) "
+                                  "or set CONFLUENCE_API_TOKEN")
                    (confluence-keychain-service))
         (exit 1))
       (setenv "CONFLUENCE_EMAIL" (confluence-email))

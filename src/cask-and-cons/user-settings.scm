@@ -26,8 +26,8 @@
 
 (define-module (cask-and-cons user-settings)
   #:declarative? #f
-  #:use-module (srfi srfi-1)
   #:use-module (cask-and-cons prelude)
+  #:use-module (srfi srfi-1)
   #:export (notes-directory emacs-clone-dir global-theme theme-names
                             theme-emacs-theme theme-dark? theme-palette
                             font-sans font-serif font-mono font-casks
@@ -79,10 +79,14 @@
     (modus-operandi modus-operandi #f "#000000" "#ffffff" "#000000" "#bcbcbc")
     (modus-vivendi-tinted modus-vivendi-tinted #t "#ffffff" "#1d2021" "#feacd0" "#282a2b")
     (modus-operandi-tinted modus-operandi-tinted #f "#000000" "#fbf7ee" "#feacd0" "#f3ede2")
-    (modus-vivendi-deuteranopia modus-vivendi-deuteranopia #t "#ffffff" "#000000" "#6495ed" "#1e1e1e")
-    (modus-operandi-deuteranopia modus-operandi-deuteranopia #f "#000000" "#ffffff" "#0031a9" "#cbcbcb")
-    (modus-vivendi-tritanopia modus-vivendi-tritanopia #t "#ffffff" "#000000" "#00bcff" "#1e1e1e")
-    (modus-operandi-tritanopia modus-operandi-tritanopia #f "#000000" "#ffffff" "#005f88" "#cbcbcb")
+    (modus-vivendi-deuteranopia modus-vivendi-deuteranopia
+                                #t "#ffffff" "#000000" "#6495ed" "#1e1e1e")
+    (modus-operandi-deuteranopia modus-operandi-deuteranopia
+                                 #f "#000000" "#ffffff" "#0031a9" "#cbcbcb")
+    (modus-vivendi-tritanopia modus-vivendi-tritanopia
+                              #t "#ffffff" "#000000" "#00bcff" "#1e1e1e")
+    (modus-operandi-tritanopia modus-operandi-tritanopia
+                               #f "#000000" "#ffffff" "#005f88" "#cbcbcb")
     (kaolin-dark kaolin-dark #t "#e6e6e8" "#18181B" "#80bcb6" "#222225")
     (doom-tomorrow-night doom-tomorrow-night #t "#c5c8c6" "#1d1f21" "#de935f" "#161719")
     (doom-molokai doom-molokai #t "#dfdfdf" "#1c1e1f" "#fd971f" "#222323")
@@ -131,12 +135,12 @@
          (bg (list-ref d 1))
          (primary (list-ref d 2))
          (selection (list-ref d 3)))
-    (append `(("foreground" . ,text)
-              ("background" . ,bg)
-              ("cursor_bg" . ,primary)
-              ("cursor_fg" . ,bg)
-              ("selection_fg" . ,text)
-              ("selection_bg" . ,selection))
+    (append `(("foreground" unquote text)
+              ("background" unquote bg)
+              ("cursor_bg" unquote primary)
+              ("cursor_fg" unquote bg)
+              ("selection_fg" unquote text)
+              ("selection_bg" unquote selection))
             (or (assq-ref theme-ansi-overrides name) '()))))
 
 ;;; Where the notes live.  One place for every consumer: the Emacs bridge sets

@@ -6,32 +6,31 @@
 
 (define-module (cask-and-cons prelude)
   #:declarative? #f
-  #:use-module (srfi srfi-1)
+  #:use-module (ice-9 format)
+  #:use-module (ice-9 format)
   #:use-module (ice-9 popen)
-  #:use-module (ice-9 format)
-  #:use-module (ice-9 string-fun)
   #:use-module (ice-9 textual-ports)
-  #:use-module (ice-9 format)
+  #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-19)
   #:export (syscall
-               flatten-list
-               spaced-conf-pair
-               mk-lines
-               mk-kv-conf-lines
-               serialize-rec-conf-item
-               mk-rec-kv-conf-lines
-               spaced-equal-conf-pair
-               equal-conf-pair
-               equal-conf-quote-value-pair
-               load-local-overrides
-               css-conf-pair
-               install-config-file!
-               nix-profile-install
-               mk-css-conf-lines
-               log-error
-               log-warning
-               log-info
-               log-success))
+            flatten-list
+            spaced-conf-pair
+            mk-lines
+            mk-kv-conf-lines
+            serialize-rec-conf-item
+            mk-rec-kv-conf-lines
+            spaced-equal-conf-pair
+            equal-conf-pair
+            equal-conf-quote-value-pair
+            load-local-overrides
+            css-conf-pair
+            install-config-file!
+            nix-profile-install
+            mk-css-conf-lines
+            log-error
+            log-warning
+            log-info
+            log-success))
 
 (define* (syscall cmd
                   #:key (silent? #f))
@@ -197,23 +196,13 @@ port = 8080\")
       (log-info "Creating directory: ~a" dir)
       (mkdir dir)))
   (let* ((path-to-file (format #f "~a/~a" dir name))
-         (dist-path-to-file (format #f "dist/~a-~a"
-                                    (string-replace-substring dir "/" "-")
-                                    name))
-         (file-port (open-output-file path-to-file))
-         ;; (dist-file-port (open-output-file dist-path-to-file))
-         )
+         (file-port (open-output-file path-to-file)))
     (log-info "Writing config to file: ~a" path-to-file)
     (set-port-encoding! file-port "UTF-8")
     (display contents file-port)
     (close-output-port file-port)
     ;; Apply file permissions (e.g., #o644, #o755, #o600)
-    (chmod path-to-file perms)
-    ;; write to ./dist/
-    ;; (set-port-encoding! dist-file-port "UTF-8")
-    ;; (display contents dist-file-port)
-    ;; (close-output-port dist-file-port)
-    ))
+    (chmod path-to-file perms)))
 
 (define (get-config-dir xdg-config)
   (if (and xdg-config
@@ -263,7 +252,8 @@ preventing unbound variable errors.
         (if (file-exists? local-file)
           (begin
             (log-info
-             "load-local-overrides: Override file found (~a). Entering module excursion into ~a..."
+             (string-append "load-local-overrides: Override file found (~a). "
+                            "Entering module excursion into ~a...")
              local-file module-name)
             (save-module-excursion (lambda ()
                                      (set-current-module (resolve-module

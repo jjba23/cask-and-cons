@@ -8,14 +8,13 @@
 
 (define-module (cask-and-cons brew)
   #:declarative? #f
-  #:use-module (ice-9 popen)
-  #:use-module (ice-9 rdelim)
-  #:use-module (ice-9 textual-ports)
-  #:use-module (srfi srfi-1)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 popen)
+  #:use-module (ice-9 rdelim)
+  #:use-module (srfi srfi-1)
   #:export (brew-taps brew-formulae brew-casks brew-autoupdate-schedule
-            install-brew-packages install-brew-autoupdate-agent))
+                      install-brew-packages install-brew-autoupdate-agent))
 
 (define brew-autoupdate-schedule
   ;; Hour and minute at which launchd runs the daily Homebrew upgrade.
@@ -166,7 +165,8 @@
      "  <key>ProgramArguments</key><array>\n"
      "    <string>/bin/sh</string>\n"
      "    <string>-c</string>\n"
-     "    <string>brew update &amp;&amp; brew upgrade --greedy &amp;&amp; brew cleanup</string>\n"
+     "    <string>brew update &amp;&amp; brew upgrade --greedy "
+     "&amp;&amp; brew cleanup</string>\n"
      "  </array>\n"
      "  <key>EnvironmentVariables</key><dict>\n"
      "    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>\n"

@@ -44,11 +44,11 @@
 
 (define-module (cask-and-cons macos)
   #:declarative? #t
-  #:use-module (srfi srfi-1)
-  #:use-module (ice-9 popen)
-  #:use-module (ice-9 textual-ports)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 popen)
+  #:use-module (ice-9 textual-ports)
+  #:use-module (srfi srfi-1)
   #:export (macos-settings
             macos-default-settings
             macos-domain-processes
@@ -83,7 +83,7 @@
      (com.apple.trackpad.forceClick . #t)
      ;; Fixed-pitch font for the (legacy) Cocoa apps that honour it.  This
      ;; key wants the PostScript name, which is not the family name.
-     (NSFixedPitchFont . ,(font-mono-postscript-name))
+     (NSFixedPitchFont unquote (font-mono-postscript-name))
      (NSFixedPitchFontSize . 12))
 
     ("com.apple.menuextra.clock"

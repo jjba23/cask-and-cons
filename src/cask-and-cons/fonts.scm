@@ -11,10 +11,10 @@
 
 (define-module (cask-and-cons fonts)
   #:declarative? #t
-  #:use-module (srfi srfi-1)
-  #:use-module (ice-9 ftw)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 ftw)
+  #:use-module (srfi srfi-1)
   #:export (fontconfig-dir
             fontconfig-filename
             fontconfig-aliases
@@ -56,7 +56,8 @@ which is put first so it is preferred over every other candidate."
    (string-concatenate
     (map (lambda (alias)
            (format #f
-                   "  <alias binding=\"same\">\n    <family>~a</family>\n    <prefer><family>~a</family></prefer>\n  </alias>\n"
+                   "  <alias binding=\"same\">\n    <family>~a</family>\n\
+\x20   <prefer><family>~a</family></prefer>\n  </alias>\n"
                    (car alias) (cdr alias)))
          (fontconfig-aliases)))
    "</fontconfig>\n"))

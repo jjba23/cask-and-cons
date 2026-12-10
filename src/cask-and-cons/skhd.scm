@@ -1,17 +1,16 @@
-;; Declarative global macOS hotkeys, served by skhd.
-;;
-;; `skhd-bindings' is plain data: a list of (KEYS COMMAND) pairs that get
-;; serialized into ~/.config/skhd/skhdrc.  skhd needs Accessibility
-;; permission (System Settings > Privacy & Security) on first start.
-;;
-;; Note: these are global, so they shadow the same chords inside every app
-;; (e.g. Cmd+T for "new tab").
+;;; Declarative global macOS hotkeys, served by skhd.
+;;;
+;;; `skhd-bindings' is plain data: a list of (KEYS COMMAND) pairs that get
+;;; serialized into ~/.config/skhd/skhdrc.  skhd needs Accessibility
+;;; permission (System Settings > Privacy & Security) on first start.
+;;;
+;;; Note: these are global, so they shadow the same chords inside every app
+;;; (e.g. Cmd+T for "new tab").
 
 (define-module (cask-and-cons skhd)
   #:declarative? #f
-  #:use-module (srfi srfi-1)
   #:use-module (cask-and-cons prelude)
-  #:use-module (cask-and-cons user-settings)
+  #:use-module (srfi srfi-1)
   #:export (skhd-bindings skhd-config install-skhd-config
                           skhd-config-dir skhd-filename))
 
@@ -20,9 +19,9 @@
    ;; Command plays the part of niri's Mod key (heks-linux, its Emacs layout);
    ;; the comment on each row is the heks verb it matches.  What is left unbound
    ;; and why is in docs/keybindings.org.
-   '(("cmd - return" "open -a kitty")   ; terminal (Mod+Return)
-     ("cmd - 0x2C" "open -a Raycast")   ; launcher (Mod+/)
-     ("cmd - t" "open -a kitty")        ; terminal (Mod+t)
+   '(("cmd - return" "open -a kitty") ; terminal (Mod+Return)
+     ("cmd - 0x2C" "open -a Raycast") ; launcher (Mod+/)
+     ("cmd - t" "open -a kitty") ; terminal (Mod+t)
      ("cmd - e" "/opt/homebrew/bin/emacsclient -c -n -a ''") ; Emacs frame
      ;; Mod+Shift+E: an Emacs client in a terminal.
      ("cmd + shift - e"

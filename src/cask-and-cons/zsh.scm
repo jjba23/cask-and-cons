@@ -6,10 +6,10 @@
 
 (define-module (cask-and-cons zsh)
   #:declarative? #t
-  #:use-module (ice-9 format)
-  #:use-module (ice-9 textual-ports)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 format)
+  #:use-module (ice-9 textual-ports)
   #:export (zsh-identity zsh-shell-lib-filename
                          zsh-lesskey-filename
                          zsh-notes-lib-filename
@@ -260,7 +260,7 @@ setopt CORRECT
 
 ;;; Where the notes are: the same directory the Emacs bridge points at.
 (define zsh-notes-exports
-  `(("NOTES_DIR" . ,(notes-directory))))
+  `(("NOTES_DIR" unquote (notes-directory))))
 
 ;;; The pager keymap: a plain data file next to this module, shared verbatim
 ;;; with heks-bash and wolk-jjba, installed as $XDG_CONFIG_HOME/lesskey.
@@ -362,7 +362,8 @@ else @file{~/.config}."
    "# HISTIGNORE equivalent: pattern-based, via a zshaddhistory hook\n"
    "zshaddhistory() {\n"
    "    local line=${1%%$'\\n'}\n"
-   "    [[ \"$line\" =~ ^( |cd|pwd|exit|ls|ll|l|bg|fg|history|clear)([[:space:]]|$) ]] && return 1\n"
+   "    [[ \"$line\" =~ ^( |cd|pwd|exit|ls|ll|l|bg|fg|history|clear)"
+   "([[:space:]]|$) ]] && return 1\n"
    "    return 0\n"
    "}\n"
    "\n# ---- GUILE (Homebrew) ----\n"
@@ -398,7 +399,8 @@ else @file{~/.config}."
    "\n"
    "# Native notifications; overrides the portable helper from the shared library.\n"
    "notify () {\n"
-   "    osascript -e \"display notification \\\"$1\\\" with title \\\"${2:-$(hostname -s)}\\\"\" 2>/dev/null \\\n"
+   "    osascript -e \"display notification \\\"$1\\\" "
+   "with title \\\"${2:-$(hostname -s)}\\\"\" 2>/dev/null \\\n"
    "        || printf '\\a%s: %s\\n' \"${2:-$(hostname -s)}\" \"$1\"\n"
    "}\n"
    "\n"
@@ -427,7 +429,8 @@ else @file{~/.config}."
    (mk-export-lines zsh-nvm-exports)
    "" "
 [ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\"  # This loads nvm
-[ -s \"$NVM_DIR/bash_completion\" ] && \\. \"$NVM_DIR/bash_completion\"  # This loads nvm bash_completion
+[ -s \"$NVM_DIR/bash_completion\" ] && \\. \"$NVM_DIR/bash_completion\""
+   "  # This loads nvm bash_completion
 
 # ---- boot: colours, prompt hook, greeting ---------------------------------
 cc_boot

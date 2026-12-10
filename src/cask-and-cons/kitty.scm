@@ -5,33 +5,33 @@
 ;;; SPDX-License-Identifier: MIT
 
 ;;; Commentary:
-;;
-;; Renders ~/.config/kitty/kitty.conf, the configuration of Kitty, the terminal
-;; that replaced iTerm2.  It is the macOS half of (heks-linux kitty): the same
-;; settings, the same colours from the same palettes, and the same keyboard.
-;;
-;; The colours come from `global-theme' and the font from `font-mono' (see
-;; (cask-and-cons user-settings)), so the terminal and Emacs agree.  What the
-;; iTerm2 profile had are values here too: Option as Meta
-;; (`macos_option_as_alt'), 100k lines of scrollback, transparency and blur.
-;;
-;; The keyboard is Heks' choice, for Heks' reason: Kitty cannot hand a chord it
-;; claimed back to the program in the foreground, so no bare Emacs or readline
-;; chord (C-a, C-e, C-k, C-y, M-w, C-x ...) is claimed.  The terminal's own
-;; commands live behind one modal prefix shaped like C-x - `ctrl+shift+x' - with
-;; Emacs' second keys: t a tab, 2 and 3 the splits, o another window, 0 and 1
-;; close windows, k a tab.  macOS' own Cmd chords (Cmd+T, Cmd+C ...) are Kitty's
-;; defaults and are left alone.  Kitty reloads on ctrl+cmd+, so no restart is
-;; needed; `install-kitty-config' also signals a running Kitty.
+;;;
+;;; Renders ~/.config/kitty/kitty.conf, the configuration of Kitty, the terminal
+;;; that replaced iTerm2.  It is the macOS half of (heks-linux kitty): the same
+;;; settings, the same colours from the same palettes, and the same keyboard.
+;;;
+;;; The colours come from `global-theme' and the font from `font-mono' (see
+;;; (cask-and-cons user-settings)), so the terminal and Emacs agree.  What the
+;;; iTerm2 profile had are values here too: Option as Meta
+;;; (`macos_option_as_alt'), 100k lines of scrollback, transparency and blur.
+;;;
+;;; The keyboard is Heks' choice, for Heks' reason: Kitty cannot hand a chord it
+;;; claimed back to the program in the foreground, so no bare Emacs or readline
+;;; chord (C-a, C-e, C-k, C-y, M-w, C-x ...) is claimed.  The terminal's own
+;;; commands live behind one modal prefix shaped like C-x - `ctrl+shift+x' - with
+;;; Emacs' second keys: t a tab, 2 and 3 the splits, o another window, 0 and 1
+;;; close windows, k a tab.  macOS' own Cmd chords (Cmd+T, Cmd+C ...) are Kitty's
+;;; defaults and are left alone.  Kitty reloads on ctrl+cmd+, so no restart is
+;;; needed; `install-kitty-config' also signals a running Kitty.
 
 ;;; Code:
 
 (define-module (cask-and-cons kitty)
   #:declarative? #f
-  #:use-module (srfi srfi-1)
-  #:use-module (ice-9 format)
   #:use-module (cask-and-cons prelude)
   #:use-module (cask-and-cons user-settings)
+  #:use-module (ice-9 format)
+  #:use-module (srfi srfi-1)
   #:export (kitty-config-dir kitty-config-filename kitty-font-size
                              kitty-window-padding kitty-scrollback-lines
                              kitty-shell kitty-window-opacity kitty-window-blur
@@ -99,18 +99,18 @@
   "Return the 16 ANSI colours of @var{theme} as hex strings."
   (let ((ansi (assoc "ansi" palette))
         (brights (assoc "brights" palette)))
-    (cond ((and ansi brights) (append (cdr ansi) (cdr brights)))
-          ((theme-dark? theme) default-dark-ansi)
-          (else default-light-ansi))))
+    (cond [(and ansi brights) (append (cdr ansi) (cdr brights))]
+          [(theme-dark? theme) default-dark-ansi]
+          [else default-light-ansi])))
 
 (define (kitty-settings)
   "Return the settings Kitty receives, as an association list of key and value."
-  (append `((font_family . ,(font-mono))
-            (font_size . ,(kitty-font-size))
-            (window_padding_width . ,(kitty-window-padding))
-            (background_opacity . ,(kitty-window-opacity))
-            (background_blur . ,(kitty-window-blur))
-            (scrollback_lines . ,(kitty-scrollback-lines))
+  (append `((font_family unquote (font-mono))
+            (font_size unquote (kitty-font-size))
+            (window_padding_width unquote (kitty-window-padding))
+            (background_opacity unquote (kitty-window-opacity))
+            (background_blur unquote (kitty-window-blur))
+            (scrollback_lines unquote (kitty-scrollback-lines))
             (cursor_shape . "block")
             (enable_audio_bell . "no")
             (confirm_os_window_close . 0)
@@ -147,14 +147,14 @@
   (let* ((theme (global-theme))
          (palette (theme-palette theme))
          (ref (lambda (key) (assoc-ref palette key))))
-    (append `((foreground . ,(ref "foreground"))
-              (background . ,(ref "background"))
-              (cursor . ,(ref "cursor_bg"))
-              (cursor_text_color . ,(ref "cursor_fg"))
-              (selection_foreground . ,(ref "foreground"))
-              (selection_background . ,(mix-hex (ref "background")
-                                                (ref "foreground")
-                                                selection-tint)))
+    (append `((foreground unquote (ref "foreground"))
+              (background unquote (ref "background"))
+              (cursor unquote (ref "cursor_bg"))
+              (cursor_text_color unquote (ref "cursor_fg"))
+              (selection_foreground unquote (ref "foreground"))
+              (selection_background unquote (mix-hex (ref "background")
+                                                     (ref "foreground")
+                                                     selection-tint)))
             (map (lambda (hex i) (cons (format #f "color~a" i) hex))
                  (kitty-ansi-colors theme palette)
                  (iota 16)))))
