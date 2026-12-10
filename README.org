@@ -198,6 +198,13 @@ brew update && brew upgrade --greedy && brew cleanup
 is =~/Library/Logs/caco-brew-autoupdate.log=. Note that this upgrades
 everything Homebrew manages, major versions included.
 
+** Grafana CLI
+
+[[https://github.com/grafana/gcx][gcx]] (the =gcx= formula) is Grafana's CLI for dashboards, datasources, alerts
+and the Cloud product APIs. It is installed by =maak install-brew=; log in with
+=gcx config= (see =docs/grafana-mcp-token.org= for the service account token the
+MCP server uses).
+
 ** Kotlin LSP
 
 JetBrains' Kotlin Language Server is the =kotlin-lsp= cask, so it is installed

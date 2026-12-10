@@ -40,6 +40,8 @@
     "gh"
     "Azure/kubelogin/kubelogin"
     "k9s"
+    ;; Grafana Cloud CLI (grafana/gcx): dashboards, alerts, queries from the shell.
+    "gcx"
     "krew"
     "kubectx"
     "7zip"
