@@ -36,6 +36,9 @@ maak home-reconfigure   # (zsh alias: hr) runs every install-* task, in dependen
 install itself. Afterwards make sure =~/.nix-profile/bin= is on your =PATH=
 (=maak install-zsh= takes care of that for new shells).
 
+#+attr_html: :width 900 :alt One description feeds the modules; local settings override it; maak renders files and drives tools, and maak check reads the Mac back
+[[file:resources/diagrams/architecture.svg]]
+
 * Why declarative
 
 Every piece of configuration this tool manages (Git config, global gitignore,
@@ -118,6 +121,9 @@ Install targets are plain tasks named =install-<target>=; there is no separate
 =install= sub-command. =home-reconfigure= runs, in order: brew, brew-autoupdate, nix, git, gpg,
 omniwm, emacs-bridge, zsh, kitty, fontconfig, jetbrains-fonts, macos, skhd, mcp.
 
+#+attr_html: :width 900 :alt home-reconfigure in order: packages, identity, runtimes, terminal, desktop, agents, touch-id
+[[file:resources/diagrams/home-reconfigure.svg]]
+
 ** Composing tasks
 
 Tasks that take no arguments can be chained in one invocation by joining their
@@ -155,6 +161,9 @@ If the module's own function is already named =install-waybar=, list it under
 =#:re-export= instead of wrapping it.
 
 * Releases
+
+#+attr_html: :width 900 :alt maak release: clean tree, copies, gate, commit, tag, push, gh release
+[[file:resources/diagrams/release.svg]]
 
 #+begin_src shell
 maak version              # the version this checkout would be released as
@@ -292,8 +301,9 @@ read:
 (macos-settings (append (macos-settings) '(("com.apple.dock" (tilesize . 36)))))
 #+end_src
 
-Not covered, on purpose: Dock tiles (=persistent-apps= holds binary bookmarks)
-and the Caps Lock to Control mapping.
+Not covered here, on purpose: Dock tiles (=persistent-apps= holds binary
+bookmarks; see =desktop.scm=) and the Caps Lock to Control mapping (see
+=launchd.scm=).
 
 * Kitty
 
@@ -334,6 +344,12 @@ hidden to the left of Ice's divider (Cmd-drag into the always-hidden section for
 the ones that should never show).
 
 * Check, and the launchd agents
+
+#+attr_html: :width 900 :alt maak check compares generated files, brew, repositories, runtimes and the desktop with the declaration and exits 1 on drift
+[[file:resources/diagrams/check.svg]]
+
+#+attr_html: :width 800 :alt At login launchd starts the skhd agent and the keymap agent
+[[file:resources/diagrams/agents.svg]]
 
 =maak check= compares the machine with what the modules declare and changes
 nothing: every generated file (Kitty, skhd, fontconfig, =~/.zshrc=, OmniWM, the
@@ -379,6 +395,9 @@ preferences on this machine yet, so there is nothing to declare; add their
 domains to =macos.scm= once they are set.
 
 * Local settings
+
+#+attr_html: :width 900 :alt Defaults, local-settings.scm and per-module settings feed the parameters every module reads
+[[file:resources/diagrams/settings-layers.svg]]
 
 Every cross-module setting in =(cask-and-cons user-settings)= is a parameter
 (theme, the three fonts, notes directory, Emacs clone dir), as in heks-linux.
@@ -462,6 +481,9 @@ untouched.
    click Check Again.
 
 ** Hotkeys
+
+#+attr_html: :width 900 :alt Command is Mod: heks-linux's Emacs layout reaches skhd, OmniWM and Kitty; macOS keeps its editing chords
+[[file:resources/diagrams/keybindings.svg]]
 
 The keys follow the Emacs layout of heks-linux's Niri session, with Command as
 Mod and Option as Alt. Every shortcut is customisable in Settings > Hotkeys.
@@ -762,9 +784,11 @@ maak diagrams      # re-render resources/diagrams/*.mmd into the SVGs
 =maak docs= writes the Texinfo with [[https://github.com/jjba23/guile-dokgen][dokgen]] and renders it with =texi2any=, then
 puts the page beside the stylesheet, the script and the diagram directory it
 references. =maak diagrams= is separate because the renderer (=mmdc=) is a
-JavaScript tool found on =$PATH=. Both halves of every diagram are committed
-(the =.mmd= source and the =.svg= beside it), so reading this file needs no
-renderer.
+JavaScript tool found on =$PATH=; =@mermaid-js/mermaid-cli= is one of the
+=npm-globals= that =install-runtimes= installs. Every diagram is horizontal and
+drawn with the one terminal theme in =resources/diagrams/theme.json= (the same
+as heks-linux's), and both halves are committed (the =.mmd= source and the =.svg=
+beside it), so reading this file needs no renderer.
 
 These are the only tasks that need Guix: they run in
 =guix time-machine --channels=channels.scm -- shell -m manifest.scm=, the pinned

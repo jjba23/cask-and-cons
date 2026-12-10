@@ -1,0 +1,17 @@
+---
+title: "$ maak release X.Y.Z   # one ritual, one command"
+---
+flowchart LR
+  go["maak release 0.0.0 NOTES"]:::io --> clean{"worktree<br/>clean?"}:::data
+  clean -->|"no"| stop["[ STOP ] commit first"]:::bad
+  clean -->|"yes"| copies["write the version<br/>into its copies"]:::task
+  copies --> gate["release gate<br/>tasks must pass"]:::task
+  gate --> commit["chore: Release vX.Y.Z"]:::task
+  commit --> tag["git tag vX.Y.Z"]:::task
+  tag --> push["git push<br/>branch + tag"]:::task
+  push --> gh["gh release create"]:::warn
+  classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
+  classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
+  classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f
+  classDef bad fill:#1a0707,stroke:#ff5555,color:#ffb3b3
+  classDef io fill:#000,stroke:#39ff88,color:#39ff88,stroke-dasharray:4 3

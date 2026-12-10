@@ -1,0 +1,22 @@
+---
+title: "$ ./migrate   # old Mac to new Mac"
+---
+flowchart LR
+  subgraph old["old machine"]
+    direction TB
+    push["commit + push<br/>every repository"]:::task
+    sec["secrets<br/>ssh gpg keychain vaults"]:::warn
+    dat["loose data<br/>Downloads Documents"]:::data
+  end
+  subgraph new["new machine"]
+    direction TB
+    tools["xcode tools<br/>brew + nix"]:::task --> boot["clone cask-and-cons<br/>./bootstrap"]:::task --> hr["hr<br/>maak home-reconfigure"]:::task --> perm["permission clicks<br/>Accessibility Screen Rec"]:::warn --> chk["maak check<br/>matches its declaration"]:::task
+  end
+  push -->|"git clone"| boot
+  sec -->|"encrypted channel"| hr
+  dat -->|"rsync or Migration Assistant"| hr
+  classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
+  classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
+  classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f
+  classDef bad fill:#1a0707,stroke:#ff5555,color:#ffb3b3
+  classDef io fill:#000,stroke:#39ff88,color:#39ff88,stroke-dasharray:4 3

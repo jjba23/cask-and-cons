@@ -1,0 +1,21 @@
+---
+title: "$ maak check   # read-only, exit 1 on drift"
+---
+flowchart LR
+  start["maak check"]:::io --> files["generated files<br/>kitty skhd fontconfig<br/>zsh omniwm agents"]:::task
+  start --> brew["brew taps formulae casks<br/>App Store apps"]:::task
+  start --> repos["repositories"]:::task
+  start --> rt["runtimes<br/>nvm node sdkman npm"]:::task
+  start --> dsk["dock, login items<br/>Touch ID"]:::task
+  files --> cmp{"matches the<br/>declaration?"}:::data
+  brew --> cmp
+  repos --> cmp
+  rt --> cmp
+  dsk --> cmp
+  cmp -->|"yes"| ok["[ OK ] exit 0"]:::task
+  cmp -->|"no"| bad["[ DRIFT ] diff + list<br/>exit 1"]:::bad
+  classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
+  classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
+  classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f
+  classDef bad fill:#1a0707,stroke:#ff5555,color:#ffb3b3
+  classDef io fill:#000,stroke:#39ff88,color:#39ff88,stroke-dasharray:4 3

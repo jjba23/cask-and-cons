@@ -1,0 +1,17 @@
+---
+title: "$ maak settings   # who wins, last write"
+---
+flowchart LR
+  dflt["user-settings.scm<br/>make-parameter defaults"]:::data -->|"read at load"| ls[">_ local-settings.scm<br/>one line per setting"]:::io
+  ls -->|"loaded at end of module"| p(("parameters")):::warn
+  p --> kitty["kitty.conf<br/>colours + font"]:::task
+  p --> emacs["emacs bridge<br/>theme + fonts"]:::task
+  p --> zsh["zsh<br/>NOTES_DIR"]:::task
+  p --> more["fonts brew macos<br/>launchd repos"]:::task
+  ms[">_ NAME-settings.scm<br/>one module only"]:::io -->|"install-* loads it"| mod["that module's<br/>own parameters"]:::data
+  mod --> kitty
+  classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
+  classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
+  classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f
+  classDef bad fill:#1a0707,stroke:#ff5555,color:#ffb3b3
+  classDef io fill:#000,stroke:#39ff88,color:#39ff88,stroke-dasharray:4 3

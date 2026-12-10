@@ -3,6 +3,9 @@
 What the repository rebuilds, what it cannot, and what has to be carried by
 hand.  Work through it top to bottom; the order is the dependency order.
 
+#+attr_html: :width 900 :alt Old machine to new machine
+[[file:../resources/diagrams/migration.svg]]
+
 * Before you leave the old machine
 
 - Commit and push every repository.  A repository that is not pushed does not

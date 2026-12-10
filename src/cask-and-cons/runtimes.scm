@@ -41,7 +41,7 @@
 
 ;;; Packages installed globally with the default Node's npm.
 (define npm-globals
-  (make-parameter '("@royalaholddelhaize/devai-cli")))
+  (make-parameter '("@royalaholddelhaize/devai-cli" "@mermaid-js/mermaid-cli")))
 
 (define (home)
   (or (getenv "HOME") "/tmp"))

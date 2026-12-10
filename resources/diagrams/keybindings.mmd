@@ -1,0 +1,17 @@
+---
+title: "$ cat keybindings   # Mod = Command, Emacs layout"
+---
+flowchart LR
+  heks["heks-linux<br/>keybindings.scm<br/>Emacs layout, Mod"]:::data -->|"same verbs"| cmd(("Command = Mod")):::warn
+  cmd --> skhd["skhd<br/>global launchers<br/>t e Shift+E Shift+T d /"]:::task
+  cmd --> omni["OmniWM<br/>windows + columns<br/>n p f b, Opt = Alt, 1-4"]:::task
+  cmd --> kit["Kitty<br/>ctrl+shift+x prefix<br/>t 2 3 o 0 1 k"]:::task
+  skhd --> apps["Kitty, Emacs frame,<br/>Raycast, Finder"]:::io
+  omni --> wins["tiling, workspaces,<br/>monitors"]:::io
+  kit --> emacs["Emacs inside Kitty<br/>keeps every bare chord"]:::io
+  mac["macOS keeps<br/>C V X A S Q M L"]:::bad -.->|"left alone"| cmd
+  classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
+  classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
+  classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f
+  classDef bad fill:#1a0707,stroke:#ff5555,color:#ffb3b3
+  classDef io fill:#000,stroke:#39ff88,color:#39ff88,stroke-dasharray:4 3

@@ -195,7 +195,8 @@ which is where `npm install --global @mermaid-js/mermaid-cli' puts it."
             (image (string-append (string-drop-right source 4) ".svg")))
        ((@ (maak maak) run)
         (list "mmdc" "-i" source "-o" image
-              "--backgroundColor" "transparent")
+              "-c" "resources/diagrams/theme.json" "--backgroundColor"
+              "#050807")
         #:verbose? #t)))
    (scandir "resources/diagrams"
             (lambda (name)

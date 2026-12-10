@@ -16,29 +16,34 @@
 ;;; processes (Dock, Finder, ...) whose domain actually changed.
 ;;;
 ;;; ```mermaid
-;;; flowchart TD
-;;;   declared["(macos-settings):<br/>domain -> (key . value) alist"] --> override{"machine-local override at<br/>$XDG_CONFIG_HOME/cask-and-cons/<br/>macos-settings.scm?"}
-;;;   override -- "yes" --> inForce["load-local-overrides makes it the<br/>declaration, before any key is read"]
-;;;   override -- "no" --> inForce
-;;;   inForce --> domain["for each declared domain"]
-;;;   domain --> key["for each declared key"]
-;;;   key --> read["defaults read DOMAIN KEY"]
-;;;   read --> compare{"equal to value->canonical?"}
-;;;   compare -- "yes" --> untouched["nothing written"]
-;;;   compare -- "no" --> write["defaults write DOMAIN KEY<br/>with value->flag's type flag"]
-;;;   write --> changed["the domain counts as changed"]
-;;;   untouched --> next["the next key"]
-;;;   changed --> next
-;;;   next --> domains["the domains that changed"]
-;;;   domains --> mapping["macos-domain-processes:<br/>domain -> process"]
-;;;   mapping --> restart["killall PROCESS, once per process"]
-;;;   domains --> report["log: already up to date,<br/>or N domain(s) changed"]
+;;; flowchart LR
+;;;   decl["macos-settings<br/>domain, key, value"]
+;;;   ovr{"local override<br/>macos-settings.scm?"}
+;;;   force["declaration in force<br/>before any key is read"]
+;;;   rd["defaults read<br/>DOMAIN KEY"]
+;;;   cmp{"equal?"}
+;;;   keep["OK: nothing written"]
+;;;   wr["defaults write<br/>typed flag"]
+;;;   chg["domain changed"]
+;;;   nxt["next key"]
+;;;   kill["killall PROCESS<br/>once per changed domain"]
+;;;   rep["log: up to date<br/>or N domains changed"]
+;;;   decl --> ovr
+;;;   ovr -->|"yes or no"| force
+;;;   force --> rd --> cmp
+;;;   cmp -->|"yes"| keep
+;;;   cmp -->|"no"| wr --> chg
+;;;   keep --> nxt
+;;;   chg --> nxt
+;;;   nxt --> kill
+;;;   nxt --> rep
 ;;; ```
 ;;;
 ;;; Only values that were explicitly set on the scanned machine are declared
 ;;; here; everything else is left at the macOS default.  Not covered, on
-;;; purpose: Dock tiles (`persistent-apps' holds binary bookmarks) and the
-;;; Caps Lock -> Control modifier mapping (set per keyboard in System Settings).
+;;; purpose: Dock tiles (`persistent-apps' holds binary bookmarks; see
+;;; (cask-and-cons desktop)) and the Caps Lock -> Control mapping (see
+;;; (cask-and-cons launchd)).
 ;;;
 ;;; Code:
 
