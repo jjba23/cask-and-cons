@@ -207,7 +207,8 @@
 
 (define zsh-aliases
   ;; Only what is truly machine specific.
-  '(("ll" . "gls -lAh --group-directories-first")
+  '(("hr" . "caco home-reconfigure") ; reconverge this machine, from anywhere
+    ("ll" . "gls -lAh --group-directories-first")
     ("l" . "gls -lAh --group-directories-first")
     ("la" . "gls -lAh --group-directories-first")
     ("du" . "gdu -h")

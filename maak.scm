@@ -54,7 +54,7 @@
   #:use-module (cask-and-cons mcp)
   #:use-module (cask-and-cons nix)
   #:use-module (cask-and-cons confluence)
-  #:export (compile-sources default diagrams docs hr install-brew 
+  #:export (compile-sources default diagrams docs home-reconfigure install-brew 
             install-brew-autoupdate
             install-confluence install-git install-gpg install-kitty 
             install-macos install-mcp install-nix install-omniwm install-skhd 
@@ -263,8 +263,8 @@ Settings live in (cask-and-cons user-settings); a machine overrides them in
         ;; install-confluence
         ))
 
-(define (hr)
-  "Run every install-* task, in dependency order."
+(define (home-reconfigure)
+  "Run every install-* task, in dependency order (the `hr' alias in zsh)."
   (for-each (lambda (task) (task)) install-tasks))
 
 ;; ====== Releases ======

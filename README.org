@@ -29,7 +29,7 @@ git clone https://github.com/jjba23/cask-and-cons.git ~/Hacking/cask-and-cons
 cd ~/Hacking/cask-and-cons
 ./bootstrap     # installs maak (and sift, ...) into your Nix profile
 maak            # lists every task
-maak hr         # runs every install-* task, in dependency order
+maak home-reconfigure   # (zsh alias: hr) runs every install-* task, in dependency order
 #+end_src
 
 =./bootstrap= is the only thing that is not a maak task, since maak cannot
@@ -82,7 +82,7 @@ directory without leaving it.
 
 | Task                       | What it does                                                                              |
 |----------------------------+-------------------------------------------------------------------------------------------|
-| =hr=                       | run every =install-*= task, in dependency order                                           |
+| =home-reconfigure=         | run every =install-*= task, in dependency order (zsh alias =hr=)                          |
 | =install-brew=             | ensure the taps, formulae and casks of =brew.scm= are installed (skips what is present)   |
 | =install-brew-autoupdate=  | install the launchd agent that runs =brew update && brew upgrade --greedy= daily          |
 | =install-nix=              | install the Nix profile (maak, sift, ...; see =flake.nix=)                                |
@@ -98,7 +98,7 @@ directory without leaving it.
 | =install-macos=            | converge the macOS =defaults= declared in =macos.scm=                                     |
 | =install-skhd=             | install the skhd hotkey configuration                                                     |
 | =install-mcp=              | write the MCP server config for Copilot (JetBrains, CLI) and ECA                          |
-| =install-confluence=       | install the launchd agent that runs =sync-confluence= weekly (not part of =hr=)           |
+| =install-confluence=       | install the launchd agent that runs =sync-confluence= weekly (not part of =home-reconfigure=)           |
 | =sync-confluence=          | one-off sync of Confluence Cloud to local Markdown                                        |
 | =login-confluence=         | log in to Confluence once in a browser (browser auth mode)                                |
 | =compile-sources=          | byte-compile every =.scm= under =src/= with =guild compile -W3=                           |
@@ -108,7 +108,7 @@ directory without leaving it.
 | =sync-version=, =release=  | write the version into its copies / cut a release                                         |
 
 Install targets are plain tasks named =install-<target>=; there is no separate
-=install= sub-command. =hr= runs, in order: brew, brew-autoupdate, nix, git, gpg,
+=install= sub-command. =home-reconfigure= runs, in order: brew, brew-autoupdate, nix, git, gpg,
 omniwm, emacs-bridge, zsh, kitty, fontconfig, jetbrains-fonts, macos, skhd, mcp.
 
 ** Composing tasks
@@ -142,7 +142,7 @@ To wire up a new module (say, =waybar=):
 2. =#:use-module= it at the top of =maak.scm=.
 3. Define =(define (install-waybar) "Install the Waybar configuration." (install-waybar-config))=
    in =maak.scm=, add =install-waybar= to =#:export= and to =install-tasks=
-   (which =hr= runs).
+   (which =home-reconfigure= runs).
 
 If the module's own function is already named =install-waybar=, list it under
 =#:re-export= instead of wrapping it.
@@ -588,7 +588,7 @@ A local, read-only copy of Confluence Cloud as Markdown files, refreshed weekly.
 Declared in =src/cask-and-cons/confluence.scm=; the work is done by
 =src/cask-and-cons/confluence_sync.py=, run with =uv= (which fetches Playwright
 on first use). It needs =uv=, =pandoc=, =rsync=, and Google Chrome for browser
-mode. It is not part of =hr=; install the schedule explicitly.
+mode. It is not part of =home-reconfigure=; install the schedule explicitly.
 
 ** Authentication
 
