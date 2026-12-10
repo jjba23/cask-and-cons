@@ -2,17 +2,24 @@
 title: "$ maak install-macos   # read back, write only the difference"
 ---
 flowchart LR
-  decl["macos-settings<br/>domain, key, value"]:::data --> ovr{"local override<br/>macos-settings.scm?"}:::warn
-  ovr -->|"yes or no"| force["declaration in force<br/>before any key is read"]:::task
-  force --> rd["defaults read<br/>DOMAIN KEY"]:::task
-  rd --> cmp{"equal?"}:::data
-  cmp -->|"yes"| keep["[ OK ] nothing written"]:::task
-  cmp -->|"no"| wr["defaults write<br/>typed flag"]:::task
-  wr --> chg["domain changed"]:::warn
-  keep --> nxt["next key"]:::task
-  chg --> nxt
-  nxt --> kill["killall PROCESS<br/>once per changed domain"]:::bad
-  nxt --> rep["log: up to date<br/>or N domains changed"]:::io
+  decl["macos-settings<br/>DOMAIN : KEY = VALUE"]:::data
+  ovr[">_ macos-settings.scm<br/>local override"]:::io
+  subgraph loop["for each domain, for each key"]
+    direction LR
+    rd["$ defaults read<br/>DOMAIN KEY"]:::task
+    cmp{"live ==<br/>declared?"}:::data
+    ok["[ OK ]<br/>untouched"]:::task
+    set["[ SET ]<br/>defaults write<br/>-bool -int -float -string"]:::warn
+    rd --> cmp
+    cmp -->|"yes"| ok
+    cmp -->|"no"| set
+  end
+  decl --> ovr
+  ovr -->|"load-local-overrides"| rd
+  ok --> any{"any domain<br/>changed?"}:::data
+  set --> any
+  any -->|"no"| quiet["[ OK ] up to date<br/>nothing killed"]:::task
+  any -->|"yes"| kill["$ killall<br/>Dock Finder SystemUIServer"]:::bad
   classDef task fill:#0a1710,stroke:#39ff88,color:#c8ffd6
   classDef data fill:#06100b,stroke:#2f9e57,color:#8bffb0
   classDef warn fill:#1a1405,stroke:#ffb000,color:#ffd27f

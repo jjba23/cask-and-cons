@@ -17,26 +17,24 @@
 ;;;
 ;;; ```mermaid
 ;;; flowchart LR
-;;;   decl["macos-settings<br/>domain, key, value"]
-;;;   ovr{"local override<br/>macos-settings.scm?"}
-;;;   force["declaration in force<br/>before any key is read"]
-;;;   rd["defaults read<br/>DOMAIN KEY"]
-;;;   cmp{"equal?"}
-;;;   keep["OK: nothing written"]
-;;;   wr["defaults write<br/>typed flag"]
-;;;   chg["domain changed"]
-;;;   nxt["next key"]
-;;;   kill["killall PROCESS<br/>once per changed domain"]
-;;;   rep["log: up to date<br/>or N domains changed"]
+;;;   decl["macos-settings<br/>DOMAIN : KEY = VALUE"]
+;;;   ovr[">_ macos-settings.scm<br/>local override"]
+;;;   subgraph loop["for each domain, for each key"]
+;;;     direction LR
+;;;     rd["$ defaults read<br/>DOMAIN KEY"]
+;;;     cmp{"live ==<br/>declared?"}
+;;;     ok["[ OK ]<br/>untouched"]
+;;;     set["[ SET ]<br/>defaults write<br/>-bool -int -float -string"]
+;;;     rd --> cmp
+;;;     cmp -->|"yes"| ok
+;;;     cmp -->|"no"| set
+;;;   end
 ;;;   decl --> ovr
-;;;   ovr -->|"yes or no"| force
-;;;   force --> rd --> cmp
-;;;   cmp -->|"yes"| keep
-;;;   cmp -->|"no"| wr --> chg
-;;;   keep --> nxt
-;;;   chg --> nxt
-;;;   nxt --> kill
-;;;   nxt --> rep
+;;;   ovr -->|"load-local-overrides"| rd
+;;;   ok --> any{"any domain<br/>changed?"}
+;;;   set --> any
+;;;   any -->|"no"| quiet["[ OK ] up to date<br/>nothing killed"]
+;;;   any -->|"yes"| kill["$ killall<br/>Dock Finder SystemUIServer"]
 ;;; ```
 ;;;
 ;;; Only values that were explicitly set on the scanned machine are declared

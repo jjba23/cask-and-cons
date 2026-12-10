@@ -289,7 +289,7 @@ written, with the type flag the value itself picks (=bool=, =int=, =float= or
 =string=). A process is restarted only when a domain it belongs to actually
 changed, so a run that finds everything in place kills nothing.
 
-#+attr_html: :width 720 :alt The macOS defaults declaration, read back key by key, written only where the live value differs, then the affected processes restarted
+#+attr_html: :width 900 :alt The macOS defaults declaration, read back key by key, written only where the live value differs, then the affected processes restarted
 [[file:resources/diagrams/macos-defaults.svg]]
 
 Only values explicitly set on the scanned machine are declared; everything else
