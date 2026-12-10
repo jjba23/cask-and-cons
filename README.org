@@ -205,6 +205,12 @@ and the Cloud product APIs. It is installed by =maak install-brew=; log in with
 =gcx config= (see =docs/grafana-mcp-token.org= for the service account token the
 MCP server uses).
 
+** Database clients
+
+=sqlite3= is the one macOS ships, =mongosh= is its own formula, and =psql= comes
+from the =libpq= formula (client tools only, no server). libpq is keg-only, so
+=maak install-brew= runs =brew link --force libpq= to put =psql= on the PATH.
+
 ** Kotlin LSP
 
 JetBrains' Kotlin Language Server is the =kotlin-lsp= cask, so it is installed

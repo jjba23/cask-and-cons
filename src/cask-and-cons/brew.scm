@@ -63,6 +63,9 @@
     "yq"
     "tmux"
     "mongosh"
+    ;; psql and the other Postgres client tools, without a server.  Keg-only,
+    ;; so `brew link --force libpq' puts psql on the PATH.
+    "libpq"
     "mongodb/brew/mongodb-database-tools"
     "mas"
     "gnu-sed"
@@ -236,6 +239,8 @@ and carries on."
                   (system* "brew" "tap" tap))) brew-taps)
     (brew-install! '("-y")
                    (missing brew-formulae formulae))
+    ;; libpq is keg-only; link it so psql is on the PATH.
+    (system* "brew" "link" "--force" "libpq")
     (brew-install! '("-y" "--cask")
                    (missing (append brew-casks (font-casks)) casks)))
   (install-mas-apps!)
