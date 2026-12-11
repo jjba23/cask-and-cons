@@ -65,16 +65,16 @@
                   install-launchd install-repos
                   install-macos install-mcp install-nix install-omniwm install-skhd
                   install-zsh settings version version-check sync-version release)
-  #:re-export (install-runtimes install-dock install-login-items install-touch-id)
-  #:re-export (install-emacs-bridge install-fontconfig
-                                    install-jetbrains-fonts login-confluence
-                                    sync-confluence)
-  ;; Tasks whose module function already has the task's name.
-  #:re-export (install-emacs-bridge
-               install-fontconfig
-               install-jetbrains-fonts
-               sync-confluence
-               login-confluence))
+  #:re-export (mcp-token-set mcp-token-check
+                             install-runtimes install-dock install-login-items install-touch-id
+                             install-emacs-bridge install-fontconfig
+                             install-jetbrains-fonts login-confluence
+                             sync-confluence
+                             install-emacs-bridge
+                             install-fontconfig
+                             install-jetbrains-fonts
+                             sync-confluence
+                             login-confluence))
 
 ;;; Guile 3.0 cannot finish compiling this file when a procedure body calls
 ;;; maak's own procedures (`mkdir-p', `cp', `~', ...) directly: writing the

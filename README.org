@@ -660,10 +660,23 @@ Declared in =src/cask-and-cons/mcp.scm= (=mcp-servers=) and written by
 (=~/.config/eca/config.json=). Override the list with
 =~/.config/cask-and-cons/mcp-settings.scm=.
 
-Each entry is =(name url (header . env-var) ...)=. A header's value is never
-written to disk; the generated config references the environment variable. A
-server whose variable is unset or empty is skipped with a warning, so
-=maak install-mcp= never produces a config with a broken server.
+Each entry is =(name url header ...)=, where a header is either
+=(header . env-var)= or =(header gpg file [prefix])=. A header's value is never
+written to disk; the generated config references the environment variable, or
+(gpg headers, ECA only) runs =gpg --decrypt= on the file when ECA loads its
+config. A server whose variable is unset or whose gpg file is missing is skipped
+with a warning, so =maak install-mcp= never produces a config with a broken
+server.
+
+The Beast portal MCP (read-only) uses a gpg-encrypted token:
+
+#+begin_src shell
+mkdir -p ~/.secrets
+read -s T; printf '%s' "$T" | gpg --encrypt --recipient YOUR_KEY_ID -o ~/.secrets/beast-mcp.gpg; unset T
+maak install-mcp
+#+end_src
+
+Rotate by re-encrypting the file and restarting ECA.
 
 The default server is the Cerebro Grafana MCP (production); see the Confluence
 page "Cerebro - Grafana MCP server".
